@@ -23,11 +23,13 @@ class SaleController extends Controller
     {
         $query = Sale::with(['customer', 'user'])->latest();
 
-        if ($request->has('search') && $request->search != '') {
-            $query->where('invoice_number', 'like', '%' . $request->search . '%')
-                  ->orWhereHas('customer', function($q) use ($request) {
-                      $q->where('name', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->whereLike('invoice_number', '%' . $request->search . '%')
+                  ->orWhereHas('customer', function ($sub) use ($request) {
+                      $sub->whereLike('name', '%' . $request->search . '%');
                   });
+            });
         }
 
         if ($request->has('date') && $request->date != '') {

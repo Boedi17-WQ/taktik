@@ -24,8 +24,8 @@ class ProductController extends Controller
             $query->where('is_active', true);
         }
 
-        if ($request->has('search') && $request->search != '') {
-            $query->where('name', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $query->whereLike('name', '%' . $request->search . '%');
         }
 
         $activeCount = Product::where('is_active', true)->count();

@@ -13,10 +13,12 @@ class CustomerController extends Controller
     {
         $query = Customer::latest();
 
-        if ($request->has('search') && $request->search != '') {
-            $query->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('phone', 'like', '%' . $request->search . '%')
-                  ->orWhere('email', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->whereLike('name', '%' . $request->search . '%')
+                  ->orWhereLike('phone', '%' . $request->search . '%')
+                  ->orWhereLike('email', '%' . $request->search . '%');
+            });
         }
 
         $customers = $query->paginate(10);
