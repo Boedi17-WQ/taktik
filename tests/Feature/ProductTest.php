@@ -52,6 +52,23 @@ class ProductTest extends TestCase
         $this->assertDatabaseHas('products', ['name' => 'Produk A', 'price' => 50000]);
     }
 
+    public function test_users_can_create_product_without_minimum_stock()
+    {
+        $response = $this->actingAs($this->admin)->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => 'Produk Tanpa Min Stock',
+            'price' => 25000,
+            'stock' => 15,
+            'description' => 'Deskripsi Tanpa Min',
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+        $this->assertDatabaseHas('products', [
+            'name' => 'Produk Tanpa Min Stock',
+            'minimum_stock' => 5,
+        ]);
+    }
+
     public function test_product_validates_numeric_fields()
     {
         $response = $this->actingAs($this->admin)->post(route('products.store'), [

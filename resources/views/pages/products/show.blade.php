@@ -35,7 +35,6 @@
             <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
                 <div style="font-size:0.75rem; color:var(--color-text-secondary); margin-bottom:4px; text-transform:uppercase;">Stok Tersedia</div>
                 <div style="font-size:1.25rem; font-weight:600; color:var(--color-text-primary);">{{ $product->stock }}</div>
-                <div style="font-size:0.75rem; color:var(--color-text-muted); margin-top:2px;">Minimum: {{ $product->minimum_stock }}</div>
             </div>
             <div style="padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
                 <div style="font-size:0.75rem; color:var(--color-text-secondary); margin-bottom:4px; text-transform:uppercase;">Status Stok</div>
