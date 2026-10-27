@@ -33,19 +33,20 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                 <div class="form-group">
                     <label for="price" class="form-label form-label--required">Harga (Rp)</label>
-                    <input type="number" name="price" id="price" value="{{ old('price', round($product->price)) }}" min="0" class="form-input @error('price') form-input--error @enderror" required>
+                    <input type="number" name="price" id="price" value="{{ old('price', round($product->price)) }}" min="0" class="form-input @error('price') form-input--error @enderror" onfocus="this.select()" onclick="this.select()" required>
                     @error('price')<span class="form-error">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="form-group">
                     <label for="stock" class="form-label form-label--required">Stok Saat Ini</label>
-                    <input type="number" name="stock" id="stock" value="{{ old('stock', $product->stock) }}" min="0" class="form-input @error('stock') form-input--error @enderror" required>
+                    <input type="number" name="stock" id="stock" value="{{ old('stock', $product->stock) }}" min="0" class="form-input @error('stock') form-input--error @enderror" onfocus="this.select()" onclick="this.select()" required>
                     @error('stock')<span class="form-error">{{ $message }}</span>@enderror
                 </div>
 
                 <div class="form-group">
-                    <label for="minimum_stock" class="form-label form-label--required">Stok Minimum</label>
-                    <input type="number" name="minimum_stock" id="minimum_stock" value="{{ old('minimum_stock', $product->minimum_stock) }}" min="0" class="form-input @error('minimum_stock') form-input--error @enderror" required>
+                    <label for="minimum_stock" class="form-label form-label--required">Batas Stok Minimum</label>
+                    <input type="number" name="minimum_stock" id="minimum_stock" value="{{ old('minimum_stock', $product->minimum_stock) }}" min="0" class="form-input @error('minimum_stock') form-input--error @enderror" onfocus="this.select()" onclick="this.select()" required>
+                    <span style="font-size:0.75rem; color:var(--color-text-secondary); margin-top:4px; display:block;">Peringatan restock jika stok di bawah angka ini</span>
                     @error('minimum_stock')<span class="form-error">{{ $message }}</span>@enderror
                 </div>
             </div>

@@ -95,4 +95,33 @@ document.addEventListener('mousemove', e => {
     }
 });
 
+// ============================================================
+// Auto-Select Form Input on Focus / Click
+// ============================================================
+const isAutoSelectable = (el) => {
+    if (!el || typeof el.select !== 'function') return false;
+    const type = (el.getAttribute('type') || '').toLowerCase();
+    return (
+        type === 'number' ||
+        el.hasAttribute('data-auto-select') ||
+        (el.classList && el.classList.contains('form-input') && !['date', 'datetime-local', 'checkbox', 'radio', 'file', 'color'].includes(type))
+    );
+};
+
+document.addEventListener('focusin', (e) => {
+    if (isAutoSelectable(e.target)) {
+        setTimeout(() => {
+            if (document.activeElement === e.target) {
+                e.target.select();
+            }
+        }, 30);
+    }
+});
+
+document.addEventListener('click', (e) => {
+    if (isAutoSelectable(e.target)) {
+        e.target.select();
+    }
+});
+
 Alpine.start();
