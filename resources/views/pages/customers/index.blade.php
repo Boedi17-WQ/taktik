@@ -4,49 +4,60 @@
 ]">
 
     <div class="card card--padded blur-fade">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px;">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <h2 style="font-size:1.125rem; font-weight:600; color:var(--color-text-primary);">Daftar Pelanggan</h2>
-            <div style="display:flex; gap:12px;">
-                <form action="{{ route('customers.index') }}" method="GET" style="display:flex;">
-                    <input type="text" name="search" value="{{ request('search') }}" class="form-input" placeholder="Cari nama, telp, email..." style="width:200px; height:32px; border-radius:4px 0 0 4px; font-size:0.8125rem;">
-                    <button type="submit" class="btn btn--secondary" style="height:32px; border-radius:0 4px 4px 0; border-left:0; padding:0 12px; font-size:0.8125rem;">Cari</button>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                <form action="{{ route('customers.index') }}" method="GET" class="flex w-full sm:w-auto">
+                    <input type="text" name="search" value="{{ request('search') }}" class="form-input flex-1 sm:w-60" placeholder="Cari nama, telp, email..." style="height:36px; border-radius:4px 0 0 4px; font-size:0.8125rem;">
+                    <button type="submit" class="btn btn--secondary" style="height:36px; border-radius:0 4px 4px 0; border-left:0; padding:0 14px; font-size:0.8125rem;">Cari</button>
                 </form>
-                <a href="{{ route('customers.create') }}" class="btn btn--primary btn--sm" style="height:32px;">
+                <a href="{{ route('customers.create') }}" class="btn btn--primary btn--sm justify-center w-full sm:w-auto" style="height:36px; white-space:nowrap;">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
                     Tambah Pelanggan
                 </a>
             </div>
         </div>
 
         @if($customers->count() > 0)
-            <div style="overflow-x:auto;">
-                <table style="width:100%; border-collapse: collapse; text-align: left;">
+            <div class="table-responsive">
+                <table style="width:100%; min-width:680px; border-collapse: collapse; text-align: left;">
                     <thead>
-                        <tr style="background-color: var(--color-bg-secondary); color: var(--color-text-dark); font-size: 0.75rem; text-transform: uppercase;">
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Pelanggan</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Telepon</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Email</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Terdaftar</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600; text-align:right;">Aksi</th>
+                        <tr style="background-color: #F9FAFB; border-bottom: 1px solid var(--color-border); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #4B5563;">
+                            <th style="padding: 12px 16px; font-weight:600;">Pelanggan</th>
+                            <th style="padding: 12px 16px; font-weight:600;">No. Telepon</th>
+                            <th style="padding: 12px 16px; font-weight:600;">Email</th>
+                            <th style="padding: 12px 16px; font-weight:600;">Tanggal Terdaftar</th>
+                            <th style="padding: 12px 16px; font-weight:600; text-align:right;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($customers as $customer)
-                            <tr style="border-bottom: 1px solid var(--color-border); background-color: var(--color-white);" class="hover:bg-[var(--color-bg-primary)]">
-                                <td style="padding: 12px 16px;">
-                                    <div style="font-weight: 500; color: var(--color-text-primary); font-size: 0.875rem;">{{ $customer->name }}</div>
-                                    <div style="color: var(--color-text-muted); font-size: 0.75rem;">ID: {{ $customer->id }}</div>
+                            <tr style="border-bottom: 1px solid #F3F4F6; background-color: #FFFFFF;" class="hover:bg-neutral-50/70 transition-colors">
+                                <td style="padding: 14px 16px; vertical-align: middle;">
+                                    <div style="font-weight: 600; color: var(--color-text-primary); font-size: 0.875rem;">{{ $customer->name }}</div>
+                                    <div style="color: var(--color-text-muted); font-size: 0.75rem; margin-top: 1px;">ID: #{{ $customer->id }}</div>
                                 </td>
-                                <td style="padding: 12px 16px; color: var(--color-text-secondary); font-size: 0.875rem;">{{ $customer->phone ?: '-' }}</td>
-                                <td style="padding: 12px 16px; color: var(--color-text-secondary); font-size: 0.875rem;">{{ $customer->email ?: '-' }}</td>
-                                <td style="padding: 12px 16px; color: var(--color-text-secondary); font-size: 0.875rem;">{{ $customer->registered_at->format('d M Y') }}</td>
-                                <td style="padding: 12px 16px; text-align: right;">
-                                    <a href="{{ route('customers.show', $customer) }}" class="btn btn--ghost btn--sm" style="padding: 4px 8px; font-size:0.75rem;">Profil</a>
-                                    <a href="{{ route('customers.edit', $customer) }}" class="btn btn--ghost btn--sm" style="padding: 4px 8px; font-size:0.75rem;">Edit</a>
-                                    <form id="delete-customer-{{ $customer->id }}" action="{{ route('customers.destroy', $customer) }}" method="POST" style="display: inline-block;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="button" onclick="openConfirmationModal('Hapus pelanggan?', 'Apakah kamu yakin ingin menghapus pelanggan {{ addslashes($customer->name) }}? Tindakan ini mungkin tidak dapat dibatalkan.', 'Ya, Hapus', 'delete-customer-{{ $customer->id }}', true)" class="btn btn--ghost btn--sm" style="padding: 4px 8px; font-size:0.75rem; color: #111111;">Hapus</button>
-                                    </form>
+                                <td style="padding: 14px 16px; vertical-align: middle; color: var(--color-text-secondary); font-size: 0.875rem; font-family: monospace;">
+                                    {{ $customer->phone ?: '—' }}
+                                </td>
+                                <td style="padding: 14px 16px; vertical-align: middle; color: var(--color-text-secondary); font-size: 0.8125rem;">
+                                    {{ $customer->email ?: '—' }}
+                                </td>
+                                <td style="padding: 14px 16px; vertical-align: middle; color: var(--color-text-secondary); font-size: 0.8125rem;">
+                                    {{ $customer->registered_at->format('d M Y') }}
+                                </td>
+                                <td style="padding: 14px 16px; vertical-align: middle; text-align: right; white-space: nowrap;">
+                                    <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                        <a href="{{ route('customers.show', $customer) }}" class="btn btn--secondary btn--sm" style="height: 28px; padding: 0 10px; font-size: 0.75rem; border-radius: 4px;">Profil</a>
+                                        <a href="{{ route('customers.edit', $customer) }}" class="btn btn--secondary btn--sm" style="height: 28px; padding: 0 10px; font-size: 0.75rem; border-radius: 4px;">Edit</a>
+                                        <form id="delete-customer-{{ $customer->id }}" action="{{ route('customers.destroy', $customer) }}" method="POST" style="display: inline-block;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" onclick="openConfirmationModal('Hapus pelanggan?', 'Apakah kamu yakin ingin menghapus pelanggan {{ addslashes($customer->name) }}? Tindakan ini mungkin tidak dapat dibatalkan.', 'Ya, Hapus', 'delete-customer-{{ $customer->id }}', true)" class="btn btn--outline btn--sm" style="height: 28px; padding: 0 8px; font-size: 0.75rem; border-radius: 4px; color: #737373;">Hapus</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

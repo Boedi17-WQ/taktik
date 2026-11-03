@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * Root URL redirects to /dashboard.
      */
@@ -21,8 +25,8 @@ class ExampleTest extends TestCase
      */
     public function test_dashboard_returns_successful_response(): void
     {
-        $user = \App\Models\User::factory()->create();
-        
+        $user = User::factory()->create();
+
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertStatus(200);

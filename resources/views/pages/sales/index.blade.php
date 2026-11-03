@@ -4,56 +4,76 @@
 ]">
 
     <div class="card card--padded blur-fade">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px;">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <h2 style="font-size:1.125rem; font-weight:600; color:var(--color-text-primary);">Daftar Transaksi</h2>
-            <div style="display:flex; gap:12px;">
-                <form action="{{ route('sales.index') }}" method="GET" style="display:flex;">
-                    <input type="text" name="search" value="{{ request('search') }}" class="form-input" placeholder="Cari invoice, pelanggan..." style="width:200px; height:32px; border-radius:4px 0 0 4px; font-size:0.8125rem;">
-                    <button type="submit" class="btn btn--secondary" style="height:32px; border-radius:0 4px 4px 0; border-left:0; padding:0 12px; font-size:0.8125rem;">Cari</button>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                <form action="{{ route('sales.index') }}" method="GET" class="flex w-full sm:w-auto">
+                    <input type="text" name="search" value="{{ request('search') }}" class="form-input flex-1 sm:w-60" placeholder="Cari invoice, pelanggan..." style="height:36px; border-radius:4px 0 0 4px; font-size:0.8125rem;">
+                    <button type="submit" class="btn btn--secondary" style="height:36px; border-radius:0 4px 4px 0; border-left:0; padding:0 14px; font-size:0.8125rem;">Cari</button>
                 </form>
-                <a href="{{ route('sales.create') }}" class="btn btn--primary btn--sm" style="height:32px;">
+                <a href="{{ route('sales.create') }}" class="btn btn--primary btn--sm justify-center w-full sm:w-auto" style="height:36px; white-space:nowrap;">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
                     Buat Transaksi
                 </a>
             </div>
         </div>
 
         @if($sales->count() > 0)
-            <div style="overflow-x:auto;">
-                <table style="width:100%; border-collapse: collapse; text-align: left;">
+            <div class="table-responsive">
+                <table style="width:100%; min-width:680px; border-collapse: collapse; text-align: left;">
                     <thead>
-                        <tr style="background-color: var(--color-bg-secondary); color: var(--color-text-dark); font-size: 0.75rem; text-transform: uppercase;">
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Invoice</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Pelanggan</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Tanggal</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Total</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">Status</th>
-                            <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600; text-align:right;">Aksi</th>
+                        <tr style="background-color: #F9FAFB; border-bottom: 1px solid var(--color-border); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #4B5563;">
+                            <th style="padding: 12px 16px; font-weight:600;">Invoice</th>
+                            <th style="padding: 12px 16px; font-weight:600;">Pelanggan</th>
+                            <th style="padding: 12px 16px; font-weight:600;">Tanggal</th>
+                            <th style="padding: 12px 16px; font-weight:600;">Total Belanja</th>
+                            <th style="padding: 12px 16px; font-weight:600;">Status Pembayaran</th>
+                            <th style="padding: 12px 16px; font-weight:600; text-align:right;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($sales as $sale)
-                            <tr style="border-bottom: 1px solid var(--color-border); background-color: var(--color-white);" class="hover:bg-[var(--color-bg-primary)]">
-                                <td style="padding: 12px 16px; font-weight: 500; color: var(--color-text-primary); font-size: 0.875rem;">{{ $sale->invoice_number }}</td>
-                                <td style="padding: 12px 16px; color: var(--color-text-secondary); font-size: 0.875rem;">{{ $sale->customer->name }}</td>
-                                <td style="padding: 12px 16px; color: var(--color-text-secondary); font-size: 0.875rem;">{{ $sale->sale_date->format('d M Y') }}</td>
-                                <td style="padding: 12px 16px; color: var(--color-text-primary); font-size: 0.875rem;">Rp {{ number_format($sale->total_amount, 0, ',', '.') }}</td>
-                                <td style="padding: 12px 16px;">
+                            <tr style="border-bottom: 1px solid #F3F4F6; background-color: #FFFFFF;" class="hover:bg-neutral-50/70 transition-colors">
+                                <td style="padding: 14px 16px; vertical-align: middle; font-weight: 600; color: var(--color-text-primary); font-size: 0.875rem;">
+                                    {{ $sale->invoice_number }}
+                                </td>
+                                <td style="padding: 14px 16px; vertical-align: middle; color: var(--color-text-secondary); font-size: 0.875rem;">
+                                    {{ $sale->customer->name }}
+                                </td>
+                                <td style="padding: 14px 16px; vertical-align: middle; color: var(--color-text-secondary); font-size: 0.8125rem;">
+                                    {{ $sale->sale_date->format('d M Y') }}
+                                </td>
+                                <td style="padding: 14px 16px; vertical-align: middle; font-weight: 600; color: var(--color-text-primary); font-size: 0.875rem;">
+                                    Rp {{ number_format($sale->total_amount, 0, ',', '.') }}
+                                </td>
+                                <td style="padding: 14px 16px; vertical-align: middle; white-space: nowrap;">
                                     @if($sale->payment_status === 'Lunas')
-                                        <span class="badge" style="background-color:var(--color-bg-secondary); color:var(--color-text-primary); border:1px solid var(--color-text-primary);">
-                                            &#10003; Lunas
+                                        <span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:12px; font-size:0.75rem; font-weight:500; background:#F4F4F5; color:#18181B; border:1px solid #E4E4E7;">
+                                            <svg style="width:11px; height:11px; color:#18181B;" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                            </svg>
+                                            Lunas
                                         </span>
                                     @elseif($sale->payment_status === 'Pending')
-                                        <span class="badge" style="background-color:var(--color-bg-secondary); color:var(--color-text-secondary); border:1px solid var(--color-text-secondary);">
-                                            ! Pending
+                                        <span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:12px; font-size:0.75rem; font-weight:600; background:#18181B; color:#FFFFFF;">
+                                            <svg style="width:11px; height:11px; color:#FFFFFF;" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008z" />
+                                            </svg>
+                                            Pending Kasbon
                                         </span>
                                     @else
-                                        <span class="badge" style="background-color:var(--color-bg-secondary); color:var(--color-text-primary); border:1px solid var(--color-text-primary);">
-                                            &#10005; Dibatalkan
+                                        <span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:12px; font-size:0.75rem; font-weight:500; background:#FFFFFF; color:#71717A; border:1px dashed #A1A1AA;">
+                                            <svg style="width:11px; height:11px; color:#71717A;" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                            Dibatalkan
                                         </span>
                                     @endif
                                 </td>
-                                <td style="padding: 12px 16px; text-align: right;">
-                                    <a href="{{ route('sales.show', $sale) }}" class="btn btn--ghost btn--sm" style="padding: 4px 8px; font-size:0.75rem;">Detail</a>
+                                <td style="padding: 14px 16px; vertical-align: middle; text-align: right; white-space: nowrap;">
+                                    <a href="{{ route('sales.show', $sale) }}" class="btn btn--secondary btn--sm" style="height: 28px; padding: 0 10px; font-size: 0.75rem; border-radius: 4px;">Detail</a>
                                 </td>
                             </tr>
                         @endforeach

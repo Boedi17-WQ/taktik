@@ -13,17 +13,25 @@ class SaleDetail extends Model
     protected $fillable = [
         'sale_id',
         'product_id',
+        'product_unit_id',
+        'unit_name',
+        'conversion_factor',
         'quantity',
         'price',
+        'cost_price',
         'subtotal',
+        'profit',
     ];
 
     protected function casts(): array
     {
         return [
+            'conversion_factor' => 'integer',
             'quantity' => 'integer',
             'price' => 'decimal:2',
+            'cost_price' => 'decimal:2',
             'subtotal' => 'decimal:2',
+            'profit' => 'decimal:2',
         ];
     }
 
@@ -35,5 +43,10 @@ class SaleDetail extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function productUnit(): BelongsTo
+    {
+        return $this->belongsTo(ProductUnit::class);
     }
 }

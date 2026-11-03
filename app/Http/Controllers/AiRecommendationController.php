@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 class AiRecommendationController extends Controller
 {
     protected BusinessContextService $contextService;
+
     protected AiRecommendationService $aiService;
 
     public function __construct(
@@ -26,18 +27,18 @@ class AiRecommendationController extends Controller
      */
     public function index(Request $request)
     {
-        $period = $request->get('period', '30_days');
+        $period = $request->input('period', '30_days');
         [$startDate, $endDate, $periodLabel] = $this->resolveDateRange($period);
 
         // Build factual business context from current database records
         $context = $this->contextService->buildContext($startDate, $endDate, $periodLabel);
 
         // Check if recommendations for this period exist in user session
-        $sessionKey = 'taktik_ai_recommendations_' . $period;
+        $sessionKey = 'taktik_ai_recommendations_'.$period;
         $savedData = session()->get($sessionKey);
 
         $recommendationData = null;
-        if (!empty($savedData) && is_array($savedData)) {
+        if (! empty($savedData) && is_array($savedData)) {
             $recObjects = [];
             foreach (($savedData['recommendations'] ?? []) as $rec) {
                 $recObjects[] = new AiRecommendation($rec);
@@ -87,11 +88,11 @@ class AiRecommendationController extends Controller
         $result = $this->aiService->generateRecommendations($context);
 
         if ($result['status'] === 'success') {
-            $sessionKey = 'taktik_ai_recommendations_' . $period;
+            $sessionKey = 'taktik_ai_recommendations_'.$period;
             session()->put($sessionKey, [
                 'summary' => $result['data']['summary'],
                 'data_limitations' => $result['data']['data_limitations'],
-                'recommendations' => array_map(fn($r) => $r->toArray(), $result['data']['recommendations']),
+                'recommendations' => array_map(fn ($r) => $r->toArray(), $result['data']['recommendations']),
                 'generated_at' => $result['data']['generated_at'],
                 'provider' => $result['data']['provider'],
                 'model' => $result['data']['model'],
@@ -115,8 +116,8 @@ class AiRecommendationController extends Controller
      */
     public function reset(Request $request)
     {
-        $period = $request->get('period', '30_days');
-        session()->forget('taktik_ai_recommendations_' . $period);
+        $period = $request->input('period', '30_days');
+        session()->forget('taktik_ai_recommendations_'.$period);
 
         return redirect()->route('recommendations.index', ['period' => $period])
             ->with('ai_info', 'Riwayat analisis rekomendasi untuk periode ini telah direset.');

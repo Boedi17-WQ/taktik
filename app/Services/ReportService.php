@@ -7,7 +7,6 @@ use App\Models\Sale;
 use App\Models\SaleDetail;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -38,6 +37,13 @@ class ReportService
                 ->whereBetween('sale_date', [$startStr, $endStr]);
         })->sum('quantity');
 
+        // Total gross profit across all completed sales in period
+        $grossProfitDetails = (float) SaleDetail::whereHas('sale', function ($query) use ($startStr, $endStr) {
+            $query->where('payment_status', 'Lunas')
+                ->whereBetween('sale_date', [$startStr, $endStr]);
+        })->sum('profit');
+        $totalProfit = max(0, $grossProfitDetails - $totalDiscount);
+
         $avgTransactionValue = $totalTransactions > 0 ? $totalRevenue / $totalTransactions : 0.0;
 
         // Count pending / non-completed sales in period for informational notice
@@ -56,6 +62,7 @@ class ReportService
         return [
             'summary' => [
                 'total_revenue' => $totalRevenue,
+                'total_profit' => $totalProfit,
                 'total_transactions' => $totalTransactions,
                 'total_units_sold' => $totalUnitsSold,
                 'avg_transaction_value' => $avgTransactionValue,
@@ -79,23 +86,23 @@ class ReportService
             $query->where('payment_status', 'Lunas')
                 ->whereBetween('sale_date', [$startStr, $endStr]);
         })
-        ->select(
-            'product_id',
-            DB::raw('SUM(quantity) as total_quantity'),
-            DB::raw('SUM(subtotal) as total_revenue'),
-            DB::raw('COUNT(DISTINCT sale_id) as total_transactions')
-        )
-        ->groupBy('product_id')
-        ->orderByDesc('total_revenue')
-        ->with(['product.category'])
-        ->get();
+            ->select(
+                'product_id',
+                DB::raw('SUM(quantity) as total_quantity'),
+                DB::raw('SUM(subtotal) as total_revenue'),
+                DB::raw('COUNT(DISTINCT sale_id) as total_transactions')
+            )
+            ->groupBy('product_id')
+            ->orderByDesc('total_revenue')
+            ->with(['product.category'])
+            ->get();
 
         $totalRevenueAll = $aggregated->sum('total_revenue');
         $totalUnitsAll = $aggregated->sum('total_quantity');
 
         $products = [];
         foreach ($aggregated as $item) {
-            if (!$item->product) {
+            if (! $item->product) {
                 continue;
             }
 
@@ -199,7 +206,7 @@ class ReportService
             return $s->saleDetails->sum('quantity');
         });
 
-        $filename = 'laporan-penjualan-taktik-' . $startDate->format('Ymd') . '-' . $endDate->format('Ymd') . '.csv';
+        $filename = 'laporan-penjualan-taktik-'.$startDate->format('Ymd').'-'.$endDate->format('Ymd').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -213,12 +220,12 @@ class ReportService
             $handle = fopen('php://output', 'w');
 
             // UTF-8 BOM for Microsoft Excel compatibility
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
 
             // Metadata Headers
             fputcsv($handle, ['TAKTIK — SISTEM ANALISIS PENJUALAN DAN STRATEGI BISNIS UMKM']);
             fputcsv($handle, ['LAPORAN PENJUALAN TOKO SEMBAKO']);
-            fputcsv($handle, ['Periode Laporan', $startDate->format('d/m/Y') . ' - ' . $endDate->format('d/m/Y')]);
+            fputcsv($handle, ['Periode Laporan', $startDate->format('d/m/Y').' - '.$endDate->format('d/m/Y')]);
             fputcsv($handle, ['Tanggal Unduh', now()->format('d/m/Y H:i:s')]);
             fputcsv($handle, ['Total Transaksi Selesai', $totalTransactions]);
             fputcsv($handle, ['Total Unit Terjual', $totalUnits]);
@@ -237,7 +244,7 @@ class ReportService
                 'Subtotal (Rp)',
                 'Diskon (Rp)',
                 'Total Transaksi (Rp)',
-                'Status Pembayaran'
+                'Status Pembayaran',
             ]);
 
             $no = 1;
@@ -256,7 +263,7 @@ class ReportService
                     (float) $sale->subtotal,
                     (float) $sale->discount,
                     (float) $sale->total_amount,
-                    $sale->payment_status
+                    $sale->payment_status,
                 ]);
             }
 
@@ -284,7 +291,7 @@ class ReportService
             $logoPath = public_path('images/branding/taktik-logo-for-light-bg.png');
             if (file_exists($logoPath)) {
                 $imageData = base64_encode(file_get_contents($logoPath));
-                $logoBase64 = 'data:image/png;base64,' . $imageData;
+                $logoBase64 = 'data:image/png;base64,'.$imageData;
             }
         }
 
@@ -293,16 +300,16 @@ class ReportService
         $sessionKeys = ['taktik_ai_recommendations_30_days', 'taktik_ai_recommendations_7_days', 'taktik_ai_recommendations_90_days'];
         foreach ($sessionKeys as $key) {
             $saved = session($key);
-            if (!empty($saved['executive_summary'])) {
+            if (! empty($saved['executive_summary'])) {
                 $aiSummary = $saved['executive_summary'];
                 break;
             }
         }
 
         // 6. Metadata
-        $printedAt = now()->translatedFormat('d F Y, H:i') . ' WIB';
+        $printedAt = now()->translatedFormat('d F Y, H:i').' WIB';
         $printedBy = auth()->user() ? auth()->user()->name : 'Administrator';
-        $periodLabel = $startDate->translatedFormat('d F Y') . ' — ' . $endDate->translatedFormat('d F Y');
+        $periodLabel = $startDate->translatedFormat('d F Y').' — '.$endDate->translatedFormat('d F Y');
 
         $data = [
             'startDate' => $startDate,
@@ -330,4 +337,3 @@ class ReportService
         return $pdf;
     }
 }
-

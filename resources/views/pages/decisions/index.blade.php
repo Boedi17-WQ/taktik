@@ -3,48 +3,55 @@
     ['label' => 'Pusat Keputusan Bisnis']
 ]">
 
-    <div class="mb-6 blur-fade" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div class="mb-6 blur-fade flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
             <h1 style="font-size:1.5rem; font-weight:700; color:var(--color-text-primary); margin-bottom:4px;">Pusat Keputusan Bisnis</h1>
             <p style="font-size:0.875rem; color:var(--color-text-secondary);">Rekomendasi tindakan awal berdasarkan evaluasi aturan bisnis (Rule-Based Engine).</p>
         </div>
         
-        <form method="GET" action="{{ route('decisions.index') }}" style="display:flex; align-items:center; gap:12px; background-color:var(--color-bg-secondary); padding:8px 16px; border-radius:var(--radius-md); border:1px solid var(--color-border);">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <label for="period" style="font-size:0.75rem; color:var(--color-text-secondary);">Periode:</label>
-                <select name="period" id="period" class="form-input" style="padding:4px 8px; font-size:0.75rem; width:auto;" onchange="this.form.submit()">
-                    <option value="today" {{ $period == 'today' ? 'selected' : '' }}>Hari ini</option>
-                    <option value="7_days" {{ $period == '7_days' ? 'selected' : '' }}>7 Hari Terakhir</option>
-                    <option value="30_days" {{ $period == '30_days' ? 'selected' : '' }}>30 Hari Terakhir</option>
-                    <option value="this_month" {{ $period == 'this_month' ? 'selected' : '' }}>Bulan ini</option>
-                    <option value="last_month" {{ $period == 'last_month' ? 'selected' : '' }}>Bulan sebelumnya</option>
-                </select>
-            </div>
+        <form method="GET" action="{{ route('decisions.index') }}" class="flex items-center gap-3 w-full sm:w-auto" style="background-color:var(--color-bg-secondary); padding:8px 14px; border-radius:var(--radius-md); border:1px solid var(--color-border);">
+            <label for="period" style="font-size:0.75rem; color:var(--color-text-secondary); white-space:nowrap;">Periode:</label>
+            <select name="period" id="period" class="form-input flex-1 sm:w-auto" style="padding:4px 8px; font-size:0.75rem;" onchange="this.form.submit()">
+                <option value="today" {{ $period == 'today' ? 'selected' : '' }}>Hari ini</option>
+                <option value="7_days" {{ $period == '7_days' ? 'selected' : '' }}>7 Hari Terakhir</option>
+                <option value="30_days" {{ $period == '30_days' ? 'selected' : '' }}>30 Hari Terakhir</option>
+                <option value="this_month" {{ $period == 'this_month' ? 'selected' : '' }}>Bulan ini</option>
+                <option value="last_month" {{ $period == 'last_month' ? 'selected' : '' }}>Bulan sebelumnya</option>
+            </select>
         </form>
     </div>
 
     {{-- Ringkasan Temuan --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 blur-fade">
-        <div class="kpi-card magic-card">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 blur-fade">
+        <div class="kpi-card">
             <p class="kpi-card__label">Total Temuan</p>
             <p class="kpi-card__value" x-data="numberTicker({target: {{ $totalFindings }}})" x-init="start()" x-text="display">—</p>
             <span class="kpi-card__change" style="color:var(--color-text-secondary)">Untuk periode {{ $periodLabel }}</span>
         </div>
 
-        <div class="kpi-card magic-card" style="border-left: 4px solid #111111;">
-            <p class="kpi-card__label">Prioritas Tinggi</p>
+        <div class="kpi-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <p class="kpi-card__label" style="margin-bottom:0;">Prioritas Tinggi</p>
+                <span class="badge" style="background:#111111; color:#FFFFFF; font-size:0.6875rem; padding:1px 6px;">Tinggi</span>
+            </div>
             <p class="kpi-card__value" x-data="numberTicker({target: {{ $highPriority }}})" x-init="start()" x-text="display">—</p>
-            <span class="kpi-card__change" style="color:var(--color-text-primary)">Butuh perhatian segera</span>
+            <span class="kpi-card__change" style="color:var(--color-text-secondary)">Butuh perhatian segera</span>
         </div>
 
-        <div class="kpi-card magic-card" style="border-left: 4px solid #737373;">
-            <p class="kpi-card__label">Prioritas Sedang</p>
+        <div class="kpi-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <p class="kpi-card__label" style="margin-bottom:0;">Prioritas Sedang</p>
+                <span class="badge" style="background:#F5F5F5; color:#111111; border:1px solid var(--color-border); font-size:0.6875rem; padding:1px 6px;">Sedang</span>
+            </div>
             <p class="kpi-card__value" x-data="numberTicker({target: {{ $mediumPriority }}})" x-init="start()" x-text="display">—</p>
             <span class="kpi-card__change" style="color:var(--color-text-secondary)">Perlu dievaluasi</span>
         </div>
 
-        <div class="kpi-card magic-card" style="border-left: 4px solid #E5E5E5;">
-            <p class="kpi-card__label">Prioritas Rendah</p>
+        <div class="kpi-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <p class="kpi-card__label" style="margin-bottom:0;">Prioritas Rendah</p>
+                <span class="badge" style="background:#FAFAFA; color:#737373; border:1px solid var(--color-border); font-size:0.6875rem; padding:1px 6px;">Rendah</span>
+            </div>
             <p class="kpi-card__value" x-data="numberTicker({target: {{ $lowPriority }}})" x-init="start()" x-text="display">—</p>
             <span class="kpi-card__change" style="color:var(--color-text-secondary)">Observasi/Informasi</span>
         </div>
@@ -60,11 +67,11 @@
         </div>
     @else
         {{-- Filter Client-side --}}
-        <div class="mb-4 blur-fade" style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn--primary btn--sm filter-btn active" data-filter="all">Semua</button>
-            <button class="btn btn--outline btn--sm filter-btn" data-filter="priority-High">Prioritas Tinggi</button>
-            <button class="btn btn--outline btn--sm filter-btn" data-filter="entity-product">Produk & Stok</button>
-            <button class="btn btn--outline btn--sm filter-btn" data-filter="entity-customer">Pelanggan</button>
+        <div class="mb-4 blur-fade flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" style="-webkit-overflow-scrolling: touch; white-space: nowrap;">
+            <button class="btn btn--primary btn--sm filter-btn active shrink-0" data-filter="all">Semua</button>
+            <button class="btn btn--outline btn--sm filter-btn shrink-0" data-filter="priority-High">Prioritas Tinggi</button>
+            <button class="btn btn--outline btn--sm filter-btn shrink-0" data-filter="entity-product">Produk & Stok</button>
+            <button class="btn btn--outline btn--sm filter-btn shrink-0" data-filter="entity-customer">Pelanggan</button>
         </div>
 
         <div class="grid grid-cols-1 gap-4 blur-fade" id="findingsList">
@@ -86,7 +93,7 @@
                 @endphp
                 <div class="card card--padded finding-item" data-priority="priority-{{ $f->priority }}" data-entity="entity-{{ $f->entity_type }}" style="display:flex; flex-direction:column; gap:16px;">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
-                        <div style="flex:1;">
+                        <div style="flex:1; min-width:220px;">
                             <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
                                 <span style="background-color:{{ $priorityColor }}; color:{{ $priorityTextColor }}; font-size:0.75rem; font-weight:600; padding:2px 8px; border-radius:12px;">
                                     {{ $f->priority }} Priority
@@ -98,12 +105,12 @@
                             <h3 style="font-size:1.125rem; font-weight:600; color:var(--color-text-primary);">{{ $f->title }}</h3>
                             <p style="font-size:0.875rem; color:var(--color-text-secondary); margin-top:4px;">{{ $f->summary }}</p>
                         </div>
-                        <div style="text-align:right;">
-                            <a href="{{ $url }}" class="btn btn--outline btn--sm">Lihat {{ ucfirst($f->entity_type) }}</a>
+                        <div>
+                            <a href="{{ $url }}" class="btn btn--outline btn--sm" style="white-space:nowrap;">Lihat {{ ucfirst($f->entity_type) }}</a>
                         </div>
                     </div>
                     
-                    <div style="background-color:var(--color-bg-secondary); padding:16px; border-radius:var(--radius-md); display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+                    <div style="background-color:var(--color-bg-secondary); padding:16px; border-radius:var(--radius-md); display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:14px;">
                         <div>
                             <span style="font-size:0.75rem; color:var(--color-text-secondary); display:block; margin-bottom:2px;">Entitas Terkait</span>
                             <span style="font-size:0.875rem; font-weight:500; color:var(--color-text-primary);">{{ $f->entity_name }}</span>

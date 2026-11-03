@@ -5,22 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
-use Illuminate\Http\Request;
+use App\Services\SalesAnalyticsService;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
     /**
      * Display the dashboard.
      */
-    public function index(\App\Services\SalesAnalyticsService $analyticsService)
+    public function index(SalesAnalyticsService $analyticsService)
     {
-        $startDate = \Carbon\Carbon::now()->subDays(30);
-        $endDate = \Carbon\Carbon::now();
+        $startDate = Carbon::now()->subDays(30);
+        $endDate = Carbon::now();
 
         $kpis = $analyticsService->getKPIs($startDate, $endDate);
         $totalRevenue = $kpis['revenue'];
+        $totalProfit = $kpis['profit'];
         $totalTransactions = $kpis['transactions'];
-        
+
         $totalCustomers = Customer::count();
         $activeProducts = Product::where('stock', '>', 0)->count();
 
@@ -38,6 +40,7 @@ class DashboardController extends Controller
 
         return view('dashboard', compact(
             'totalRevenue',
+            'totalProfit',
             'totalTransactions',
             'totalCustomers',
             'activeProducts',

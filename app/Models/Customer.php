@@ -28,4 +28,14 @@ class Customer extends Model
     {
         return $this->hasMany(Sale::class);
     }
+
+    public function pendingSales()
+    {
+        return $this->hasMany(Sale::class)->where('payment_status', 'Pending');
+    }
+
+    public function getTotalDebtAttribute(): float
+    {
+        return (float) $this->pendingSales->sum(fn ($sale) => $sale->remaining_debt);
+    }
 }

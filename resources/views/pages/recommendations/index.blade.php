@@ -137,9 +137,24 @@
                         OPENAI_API_KEY=sk-...
                     </div>
                     <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; font-size:0.75rem; color:var(--color-text-secondary);">
-                        <span>✓ Kunci API tersimpan privat di server backend</span>
-                        <span>✓ Tidak pernah diekspos ke klien browser</span>
-                        <span>✓ Hanya ringkasan data aktual yang diteruskan ke model</span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            Kunci API tersimpan privat di server backend
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            Tidak pernah diekspos ke klien browser
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            Hanya ringkasan data aktual yang diteruskan ke model
+                        </span>
                     </div>
                 </div>
             </div>
@@ -169,7 +184,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             {{-- KPI 1: Omzet & Transaksi --}}
-            <div class="kpi-card magic-card">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Omzet Penjualan Lunas</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     Rp {{ number_format($context['sales_summary']['total_revenue'], 0, ',', '.') }}
@@ -180,7 +195,7 @@
             </div>
 
             {{-- KPI 2: Status Stok --}}
-            <div class="kpi-card magic-card" style="border-left: 4px solid var(--color-black);">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Stok Kritis & Habis</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ $context['inventory_status']['out_of_stock_count'] }} Habis / {{ $context['inventory_status']['low_stock_count'] }} Kritis
@@ -191,7 +206,7 @@
             </div>
 
             {{-- KPI 3: Aktivitas Katalog --}}
-            <div class="kpi-card magic-card" style="border-left: 4px solid #737373;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Katalog Produk Terjual</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ $context['products_performance']['products_sold_count'] }} / {{ $context['products_performance']['total_catalog_products'] }}
@@ -202,7 +217,7 @@
             </div>
 
             {{-- KPI 4: Temuan Phase 7 --}}
-            <div class="kpi-card magic-card" style="border-left: 4px solid #E5E5E5;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Temuan Mesin Aturan (P7)</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ count($context['phase7_findings']) }} Temuan
@@ -267,7 +282,7 @@
         {{-- HAS RECOMMENDATIONS: Tampilkan Hasil AI --}}
         <div class="mb-6 blur-fade">
             {{-- Summary Card (High Contrast Light Background) --}}
-            <div class="card card--padded mb-6" style="background-color:#FFFFFF; border:1px solid #E5E7EB; border-left:4px solid #111827; border-radius:var(--radius-lg); padding:24px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div class="card card--padded mb-6" style="background-color:#FFFFFF; border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:24px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:14px;">
                     <div style="display:flex; align-items:flex-start; gap:12px;">
                         <div style="width:36px; height:36px; border-radius:8px; background-color:#F3F4F6; border:1px solid #E5E7EB; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#111827;">
@@ -304,12 +319,12 @@
             </div>
 
             {{-- Filter Tabs for Recommendations --}}
-            <div class="mb-4 blur-fade" style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn--primary btn--sm rec-filter-btn active" data-filter="all">Semua Rekomendasi ({{ count($recommendationData['recommendations']) }})</button>
-                <button class="btn btn--outline btn--sm rec-filter-btn" data-filter="priority-Tinggi">Prioritas Tinggi</button>
-                <button class="btn btn--outline btn--sm rec-filter-btn" data-filter="category-stok">Stok & Pengadaan</button>
-                <button class="btn btn--outline btn--sm rec-filter-btn" data-filter="category-promosi">Promosi & Penjualan</button>
-                <button class="btn btn--outline btn--sm rec-filter-btn" data-filter="category-operasional">Operasional</button>
+            <div class="mb-4 blur-fade flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" style="-webkit-overflow-scrolling: touch; white-space: nowrap;">
+                <button class="btn btn--primary btn--sm rec-filter-btn active shrink-0" data-filter="all">Semua Rekomendasi ({{ count($recommendationData['recommendations']) }})</button>
+                <button class="btn btn--outline btn--sm rec-filter-btn shrink-0" data-filter="priority-Tinggi">Prioritas Tinggi</button>
+                <button class="btn btn--outline btn--sm rec-filter-btn shrink-0" data-filter="category-stok">Stok & Pengadaan</button>
+                <button class="btn btn--outline btn--sm rec-filter-btn shrink-0" data-filter="category-promosi">Promosi & Penjualan</button>
+                <button class="btn btn--outline btn--sm rec-filter-btn shrink-0" data-filter="category-operasional">Operasional</button>
             </div>
 
             {{-- Recommendations Grid --}}
@@ -354,7 +369,7 @@
                         {{-- Evidence & Action Grid --}}
                         <div style="display:grid; grid-template-columns:1fr; gap:12px;">
                             {{-- Evidence Box --}}
-                            <div style="background-color:var(--color-bg-secondary); border-left:3px solid var(--color-black); padding:12px 16px; border-radius:var(--radius-sm);">
+                            <div style="background-color:var(--color-bg-secondary); border:1px solid var(--color-border); padding:12px 16px; border-radius:var(--radius-sm);">
                                 <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--color-text-secondary); display:flex; align-items:center; gap:6px; margin-bottom:4px;">
                                     <svg style="width:14px; height:14px;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />

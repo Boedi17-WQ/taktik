@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\AiRecommendationService;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Command\Command as SymfonyCommand;
 
 class CheckAiStatusCommand extends Command
 {
@@ -34,7 +35,7 @@ class CheckAiStatusCommand extends Command
         $model = $aiService->getModel();
         $this->line("Provider Aktif : <comment>{$provider}</comment>");
         $this->line("Model Default  : <comment>{$model}</comment>");
-        $this->line("Menghubungi endpoint resmi...");
+        $this->line('Menghubungi endpoint resmi...');
 
         $status = $aiService->checkApiStatus();
 
@@ -53,20 +54,23 @@ class CheckAiStatusCommand extends Command
 
         $this->newLine();
         if ($status['status'] === 'OK') {
-            $this->info('✓ ' . $status['message']);
-            if (!empty($status['available_models'])) {
-                $this->line('Model yang dapat digunakan: ' . implode(', ', $status['available_models']));
+            $this->info('✓ '.$status['message']);
+            if (! empty($status['available_models'])) {
+                $this->line('Model yang dapat digunakan: '.implode(', ', $status['available_models']));
             }
-            return Command::SUCCESS;
+
+            return SymfonyCommand::SUCCESS;
         }
 
         if ($status['status'] === 'RATE_LIMITED') {
-            $this->error('✗ ' . $status['message']);
+            $this->error('✗ '.$status['message']);
             $this->warn('Saran: Tunggu beberapa menit untuk reset rate-limit per menit, atau buat API Key baru di Google AI Studio.');
-            return Command::FAILURE;
+
+            return SymfonyCommand::FAILURE;
         }
 
-        $this->error('✗ ' . $status['message']);
-        return Command::FAILURE;
+        $this->error('✗ '.$status['message']);
+
+        return SymfonyCommand::FAILURE;
     }
 }

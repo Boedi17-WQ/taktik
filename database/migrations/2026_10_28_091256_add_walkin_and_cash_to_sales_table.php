@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('sales', function (Blueprint $table) {
+            $table->foreignId('customer_id')->nullable()->change();
+            $table->decimal('paid_amount', 15, 2)->default(0)->after('total_amount');
+            $table->decimal('change_amount', 15, 2)->default(0)->after('paid_amount');
+            $table->string('payment_method')->default('Tunai')->after('payment_status');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('sales', function (Blueprint $table) {
+            $table->dropColumn(['paid_amount', 'change_amount', 'payment_method']);
+            $table->foreignId('customer_id')->nullable(false)->change();
+        });
+    }
+};

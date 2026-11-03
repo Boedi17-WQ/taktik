@@ -4,9 +4,9 @@
 ]">
 
     <div class="card card--padded blur-fade">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px;">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
             <h2 style="font-size:1.125rem; font-weight:600; color:var(--color-text-primary);">Daftar Kategori</h2>
-            <a href="{{ route('categories.create') }}" class="btn btn--primary btn--sm">
+            <a href="{{ route('categories.create') }}" class="btn btn--primary btn--sm w-full sm:w-auto justify-center">
                 <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
@@ -15,8 +15,8 @@
         </div>
 
         @if($categories->count() > 0)
-            <div style="overflow-x:auto;">
-                <table style="width:100%; border-collapse: collapse; text-align: left;">
+            <div class="table-responsive">
+                <table style="width:100%; min-width:560px; border-collapse: collapse; text-align: left;">
                     <thead>
                         <tr style="background-color: var(--color-bg-secondary); color: var(--color-text-dark); font-size: 0.75rem; text-transform: uppercase;">
                             <th style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight:600;">ID</th>

@@ -8,17 +8,14 @@ use Illuminate\Http\Request;
 
 class DecisionEngineController extends Controller
 {
-    protected $decisionEngine;
-
-    public function __construct(BusinessDecisionEngine $decisionEngine)
-    {
-        $this->decisionEngine = $decisionEngine;
-    }
+    public function __construct(
+        protected BusinessDecisionEngine $decisionEngine
+    ) {}
 
     public function index(Request $request)
     {
-        $period = $request->get('period', '30_days');
-        
+        $period = $request->input('period', '30_days');
+
         $endDate = Carbon::now();
         $startDate = Carbon::now();
 
@@ -53,9 +50,9 @@ class DecisionEngineController extends Controller
 
         // Summaries
         $totalFindings = count($findings);
-        $highPriority = count(array_filter($findings, fn($f) => $f->priority === 'High'));
-        $mediumPriority = count(array_filter($findings, fn($f) => $f->priority === 'Medium'));
-        $lowPriority = count(array_filter($findings, fn($f) => $f->priority === 'Low'));
+        $highPriority = count(array_filter($findings, fn ($f) => $f->priority === 'High'));
+        $mediumPriority = count(array_filter($findings, fn ($f) => $f->priority === 'Medium'));
+        $lowPriority = count(array_filter($findings, fn ($f) => $f->priority === 'Low'));
 
         return view('pages.decisions.index', compact(
             'period', 'periodLabel', 'findings', 'totalFindings', 'highPriority', 'mediumPriority', 'lowPriority'

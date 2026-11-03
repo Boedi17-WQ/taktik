@@ -15,14 +15,17 @@ class SaleTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Customer $customer;
+
     private Product $product1;
+
     private Product $product2;
 
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->admin = User::factory()->create();
         $this->customer = Customer::factory()->create();
         $category = Category::factory()->create();
@@ -61,19 +64,19 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product1->id,
                     'quantity' => 2,
-                ]
+                ],
             ],
             'discount' => 0,
         ]);
 
         $sale = Sale::first();
-        
+
         $response->assertRedirect(route('sales.show', $sale));
-        
+
         $this->assertEquals(20000, $sale->subtotal);
         $this->assertEquals(20000, $sale->total_amount);
         $this->assertCount(1, $sale->saleDetails);
-        
+
         // Check stock
         $this->product1->refresh();
         $this->assertEquals(48, $this->product1->stock); // 50 - 2
@@ -95,22 +98,22 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product2->id,
                     'quantity' => 3, // 60000
-                ]
+                ],
             ],
             'discount' => 5000,
         ]);
 
         $sale = Sale::first();
-        
+
         $this->assertEquals(80000, $sale->subtotal);
         $this->assertEquals(5000, $sale->discount);
         $this->assertEquals(75000, $sale->total_amount); // 80000 - 5000
         $this->assertCount(2, $sale->saleDetails);
-        
+
         // Check stock
         $this->product1->refresh();
         $this->assertEquals(48, $this->product1->stock);
-        
+
         $this->product2->refresh();
         $this->assertEquals(7, $this->product2->stock); // 10 - 3
     }
@@ -126,13 +129,13 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product2->id,
                     'quantity' => 15, // Stock is only 10
-                ]
+                ],
             ],
         ]);
 
         $response->assertSessionHas('error');
         $this->assertDatabaseCount('sales', 0);
-        
+
         // Stock remains unchanged
         $this->product2->refresh();
         $this->assertEquals(10, $this->product2->stock);
@@ -149,7 +152,7 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product1->id,
                     'quantity' => -5,
-                ]
+                ],
             ],
         ]);
 
@@ -168,7 +171,7 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product1->id,
                     'quantity' => 0,
-                ]
+                ],
             ],
         ]);
 
@@ -187,7 +190,7 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product1->id,
                     'quantity' => 1,
-                ]
+                ],
             ],
         ]);
 
@@ -206,7 +209,7 @@ class SaleTest extends TestCase
                 [
                     'product_id' => 999, // Invalid
                     'quantity' => 1,
-                ]
+                ],
             ],
         ]);
 
@@ -230,20 +233,20 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product2->id,
                     'quantity' => 15, // Invalid, stock is 10
-                ]
+                ],
             ],
         ]);
 
         $response->assertSessionHas('error');
-        
+
         // Assert transaction rolled back (sale not created)
         $this->assertDatabaseCount('sales', 0);
         $this->assertDatabaseCount('sale_details', 0);
-        
+
         // Assert stock was rolled back completely (even for product 1)
         $this->product1->refresh();
         $this->assertEquals(50, $this->product1->stock);
-        
+
         $this->product2->refresh();
         $this->assertEquals(10, $this->product2->stock);
     }
@@ -260,12 +263,12 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product1->id,
                     'quantity' => 1,
-                ]
+                ],
             ],
         ]);
 
         $sale = Sale::first();
-        
+
         $response = $this->get(route('sales.show', $sale));
         $response->assertStatus(200);
         $response->assertViewHas('sale');
@@ -284,7 +287,7 @@ class SaleTest extends TestCase
                 [
                     'product_id' => $this->product1->id,
                     'quantity' => 1,
-                ]
+                ],
             ],
         ]);
 
@@ -293,5 +296,56 @@ class SaleTest extends TestCase
         $response->assertViewHas('totalRevenue', 10000);
         $response->assertViewHas('totalTransactions', 1);
         $response->assertViewHas('recentTransactions');
+    }
+
+    // TEST 16: Walk-in customer sale without customer_id
+    public function test_users_can_create_walkin_customer_sale()
+    {
+        $response = $this->actingAs($this->admin)->post(route('sales.store'), [
+            'customer_id' => null,
+            'sale_date' => '2026-10-08',
+            'payment_status' => 'Lunas',
+            'payment_method' => 'Tunai',
+            'paid_amount' => 15000,
+            'items' => [
+                [
+                    'product_id' => $this->product1->id,
+                    'quantity' => 1,
+                ],
+            ],
+        ]);
+
+        $sale = Sale::latest('id')->first();
+        $response->assertRedirect(route('sales.show', $sale));
+        $this->assertNull($sale->customer_id);
+        $this->assertEquals('Pelanggan Umum', $sale->customer->name);
+        $this->assertEquals(15000, $sale->paid_amount);
+        $this->assertEquals(5000, $sale->change_amount);
+    }
+
+    // TEST 17: Sale records cost_price and profit accurately
+    public function test_sale_records_cost_price_and_profit_accurately()
+    {
+        $this->product1->update(['cost_price' => 7000]);
+
+        $response = $this->actingAs($this->admin)->post(route('sales.store'), [
+            'customer_id' => null,
+            'sale_date' => '2026-10-08',
+            'payment_status' => 'Lunas',
+            'payment_method' => 'Tunai',
+            'items' => [
+                [
+                    'product_id' => $this->product1->id,
+                    'quantity' => 2,
+                ],
+            ],
+        ]);
+
+        $sale = Sale::latest('id')->first();
+        $detail = $sale->saleDetails->first();
+
+        $this->assertEquals(7000, $detail->cost_price);
+        $this->assertEquals(6000, $detail->profit);
+        $this->assertEquals(6000, $sale->total_profit);
     }
 }

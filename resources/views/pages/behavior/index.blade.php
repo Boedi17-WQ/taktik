@@ -37,25 +37,25 @@
             <h2 style="font-size:1.25rem; font-weight:600; color:var(--color-text-primary); margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid var(--color-border);">Analisis Pelanggan</h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 blur-fade">
-                <div class="kpi-card magic-card">
+                <div class="kpi-card">
                     <p class="kpi-card__label">Pelanggan Aktif</p>
                     <p class="kpi-card__value" x-data="numberTicker({target: {{ $customerData['summary']['active_customers'] }}})" x-init="start()" x-text="display">—</p>
                     <span class="kpi-card__change" style="color:var(--color-text-secondary)">Bertransaksi di periode ini</span>
                 </div>
 
-                <div class="kpi-card magic-card">
+                <div class="kpi-card">
                     <p class="kpi-card__label">Total Transaksi</p>
                     <p class="kpi-card__value" x-data="numberTicker({target: {{ $customerData['summary']['total_transactions'] }}})" x-init="start()" x-text="display">—</p>
                     <span class="kpi-card__change" style="color:var(--color-text-secondary)">Transaksi tervalidasi</span>
                 </div>
 
-                <div class="kpi-card magic-card">
+                <div class="kpi-card">
                     <p class="kpi-card__label">Total Belanja</p>
                     <p class="kpi-card__value" x-data="numberTicker({target: {{ $customerData['summary']['total_spend'] }}, prefix: 'Rp '})" x-init="start()" x-text="display">—</p>
                     <span class="kpi-card__change" style="color:var(--color-text-secondary)">Nilai belanja dari pelanggan</span>
                 </div>
 
-                <div class="kpi-card magic-card">
+                <div class="kpi-card">
                     <p class="kpi-card__label">Rata-rata Transaksi</p>
                     <p class="kpi-card__value" x-data="numberTicker({target: {{ $customerData['summary']['avg_transaction_all'] }}, prefix: 'Rp '})" x-init="start()" x-text="display">—</p>
                     <span class="kpi-card__change" style="color:var(--color-text-secondary)">Rata-rata belanja per transaksi</span>
@@ -64,8 +64,8 @@
 
             <div class="card card--padded blur-fade">
                 <h3 style="font-size:1rem; font-weight:600; color:var(--color-text-primary); margin-bottom:16px;">Tabel Perilaku Pelanggan</h3>
-                <div style="overflow-x:auto;">
-                    <table style="width:100%; text-align:left; border-collapse:collapse;">
+                <div class="table-responsive">
+                    <table style="width:100%; min-width:540px; text-align:left; border-collapse:collapse;">
                         <thead>
                             <tr style="border-bottom:1px solid var(--color-border); font-size:0.75rem; text-transform:uppercase; color:var(--color-text-secondary);">
                                 <th style="padding:8px 0; font-weight:600;">Nama Pelanggan</th>
@@ -109,19 +109,19 @@
             <h2 style="font-size:1.25rem; font-weight:600; color:var(--color-text-primary); margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid var(--color-border);">Performa Produk</h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 blur-fade">
-                <div class="kpi-card magic-card">
+                <div class="kpi-card">
                     <p class="kpi-card__label">Produk Terjual</p>
                     <p class="kpi-card__value" x-data="numberTicker({target: {{ $productData['summary']['total_products_sold'] }}})" x-init="start()" x-text="display">—</p>
                     <span class="kpi-card__change" style="color:var(--color-text-secondary)">SKU unik yang laku</span>
                 </div>
 
-                <div class="kpi-card magic-card">
+                <div class="kpi-card">
                     <p class="kpi-card__label">Total Unit</p>
                     <p class="kpi-card__value" x-data="numberTicker({target: {{ $productData['summary']['total_units_sold'] }}})" x-init="start()" x-text="display">—</p>
                     <span class="kpi-card__change" style="color:var(--color-text-secondary)">Kuantitas fisik</span>
                 </div>
 
-                <div class="kpi-card magic-card">
+                <div class="kpi-card">
                     <p class="kpi-card__label">Top Revenue</p>
                     @if($productData['summary']['top_revenue_product'])
                         <p class="kpi-card__value" style="font-size:1.1rem; line-height:1.2; word-break:break-word;">{{ $productData['summary']['top_revenue_product']['name'] }}</p>
@@ -131,7 +131,7 @@
                     @endif
                 </div>
 
-                <div class="kpi-card magic-card">
+                <div class="kpi-card">
                     <p class="kpi-card__label">Top Volume</p>
                     @if($productData['summary']['top_volume_product'])
                         <p class="kpi-card__value" style="font-size:1.1rem; line-height:1.2; word-break:break-word;">{{ $productData['summary']['top_volume_product']['name'] }}</p>
@@ -144,8 +144,8 @@
 
             <div class="card card--padded blur-fade">
                 <h3 style="font-size:1rem; font-weight:600; color:var(--color-text-primary); margin-bottom:16px;">Tabel Performa Produk</h3>
-                <div style="overflow-x:auto;">
-                    <table style="width:100%; text-align:left; border-collapse:collapse;">
+                <div class="table-responsive">
+                    <table style="width:100%; min-width:620px; text-align:left; border-collapse:collapse;">
                         <thead>
                             <tr style="border-bottom:1px solid var(--color-border); font-size:0.75rem; text-transform:uppercase; color:var(--color-text-secondary);">
                                 <th style="padding:8px 0; font-weight:600;">Produk</th>

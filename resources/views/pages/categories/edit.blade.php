@@ -4,27 +4,43 @@
     ['label' => 'Edit']
 ]">
 
-    <div class="card card--padded blur-fade" style="max-width: 600px;">
-        <h2 style="font-size:1.125rem; font-weight:600; color:var(--color-text-primary); margin-bottom: 24px;">Edit Kategori</h2>
+    <div class="card card--padded blur-fade" style="max-width: 600px;" x-data="{
+        submitting: false,
+        name: @js(old('name', $category->name))
+    }">
+        <div class="border-b border-neutral-100 pb-4 mb-5">
+            <h2 style="font-size:1.125rem; font-weight:600; color:var(--color-text-primary);">Edit Kategori</h2>
+            <p style="font-size:0.75rem; color:var(--color-text-secondary); margin-top:2px;">Perbarui nama kategori untuk penyesuaian katalog barang sembako.</p>
+        </div>
 
-        <form action="{{ route('categories.update', $category) }}" method="POST">
+        <x-form-error-summary />
+
+        <form action="{{ route('categories.update', $category) }}" method="POST" @submit="submitting = true">
             @csrf
             @method('PUT')
 
             <div class="form-group mb-6">
-                <label for="name" class="form-label form-label--required">Nama Kategori</label>
-                <input type="text" name="name" id="name" value="{{ old('name', $category->name) }}" class="form-input @error('name') form-input--error @enderror" required>
-                @error('name')
-                    <span class="form-error">
-                        <svg class="w-3 h-3 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                        {{ $message }}
-                    </span>
-                @enderror
+                <div class="flex justify-between items-center mb-1">
+                    <label for="name" class="form-label form-label--required mb-0">Nama Kategori</label>
+                    <span class="text-[11px] text-neutral-400 font-mono" x-text="(name ? name.length : 0) + '/30'"></span>
+                </div>
+                <input type="text" name="name" id="name" x-model="name"
+                    x-on:input="name = $event.target.value.replace(/[^\p{L}\s]/gu, '')"
+                    maxlength="30" class="form-input @error('name') form-input--error @enderror"
+                    placeholder="Contoh: Makanan, Minuman, Bahan Pokok" required autofocus>
+                <p class="text-[11px] text-neutral-500 mt-1">Hanya huruf dan spasi, maksimal 30 karakter.</p>
+                @error('name')<span class="form-error">{{ $message }}</span>@enderror
             </div>
 
-            <div style="display:flex; justify-content:flex-end; gap: 12px;">
-                <a href="{{ route('categories.index') }}" class="btn btn--secondary">Batal</a>
-                <button type="submit" class="btn btn--primary">Simpan Perubahan</button>
+            <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-neutral-100">
+                <a href="{{ route('categories.index') }}" class="btn btn--secondary justify-center">Batal</a>
+                <button type="submit" class="btn btn--primary justify-center" :disabled="submitting">
+                    <span x-show="!submitting">Simpan Perubahan</span>
+                    <span x-show="submitting" class="inline-flex items-center gap-1.5" style="display: none;">
+                        <svg class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                        Menyimpan...
+                    </span>
+                </button>
             </div>
         </form>
     </div>

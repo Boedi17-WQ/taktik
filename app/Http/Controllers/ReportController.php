@@ -8,12 +8,9 @@ use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
-    protected ReportService $reportService;
-
-    public function __construct(ReportService $reportService)
-    {
-        $this->reportService = $reportService;
-    }
+    public function __construct(
+        protected ReportService $reportService
+    ) {}
 
     /**
      * Display the comprehensive Reports dashboard.
@@ -44,7 +41,7 @@ class ReportController extends Controller
 
         $startDateFormatted = $startDate->format('Y-m-d');
         $endDateFormatted = $endDate->format('Y-m-d');
-        $periodLabel = $startDate->translatedFormat('d M Y') . ' — ' . $endDate->translatedFormat('d M Y');
+        $periodLabel = $startDate->translatedFormat('d M Y').' — '.$endDate->translatedFormat('d M Y');
 
         return view('pages.reports.index', compact(
             'startDate',
@@ -67,6 +64,10 @@ class ReportController extends Controller
         $request->validate([
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
+        ], [
+            'end_date.after_or_equal' => 'Tanggal akhir laporan tidak boleh lebih awal dari tanggal mulai.',
+            'start_date.date' => 'Format tanggal mulai tidak valid.',
+            'end_date.date' => 'Format tanggal akhir tidak valid.',
         ]);
 
         [$startDate, $endDate] = $this->resolveDates(
@@ -85,6 +86,10 @@ class ReportController extends Controller
         $request->validate([
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
+        ], [
+            'end_date.after_or_equal' => 'Tanggal akhir laporan tidak boleh lebih awal dari tanggal mulai.',
+            'start_date.date' => 'Format tanggal mulai tidak valid.',
+            'end_date.date' => 'Format tanggal akhir tidak valid.',
         ]);
 
         [$startDate, $endDate] = $this->resolveDates(
@@ -108,10 +113,10 @@ class ReportController extends Controller
      */
     protected function resolveDates(?string $startInput, ?string $endInput): array
     {
-        if (!empty($startInput) && !empty($endInput)) {
+        if (! empty($startInput) && ! empty($endInput)) {
             $startDate = Carbon::parse($startInput)->startOfDay();
             $endDate = Carbon::parse($endInput)->endOfDay();
-        } elseif (!empty($startInput)) {
+        } elseif (! empty($startInput)) {
             $startDate = Carbon::parse($startInput)->startOfDay();
             $endDate = Carbon::now()->endOfDay();
         } else {

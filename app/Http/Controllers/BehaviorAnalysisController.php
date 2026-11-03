@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 class BehaviorAnalysisController extends Controller
 {
     protected $customerService;
+
     protected $productService;
 
     public function __construct(
@@ -22,8 +23,8 @@ class BehaviorAnalysisController extends Controller
 
     public function index(Request $request)
     {
-        $period = $request->get('period', '30_days');
-        
+        $period = $request->input('period', '30_days');
+
         $endDate = Carbon::now();
         $startDate = Carbon::now();
 
@@ -46,8 +47,8 @@ class BehaviorAnalysisController extends Controller
                 break;
             case 'custom':
                 if ($request->has('start_date') && $request->has('end_date')) {
-                    $startDate = Carbon::parse($request->get('start_date'));
-                    $endDate = Carbon::parse($request->get('end_date'));
+                    $startDate = Carbon::parse($request->input('start_date'));
+                    $endDate = Carbon::parse($request->input('end_date'));
                 } else {
                     $startDate = Carbon::today()->subDays(29);
                 }

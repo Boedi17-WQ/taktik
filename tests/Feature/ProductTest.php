@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Sale;
+use App\Models\SaleDetail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,6 +15,7 @@ class ProductTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Category $category;
 
     protected function setUp(): void
@@ -118,5 +121,218 @@ class ProductTest extends TestCase
 
         $available = Product::factory()->make(['stock' => 20, 'minimum_stock' => 10]);
         $this->assertEquals('AVAILABLE', $available->status);
+    }
+
+    public function test_product_cost_price_and_profit_margin_attribute()
+    {
+        $product = Product::factory()->make([
+            'price' => 10000,
+            'cost_price' => 7500,
+        ]);
+
+        $this->assertEquals(7500, $product->cost_price);
+        $this->assertEquals(25.0, $product->profit_margin);
+    }
+
+    public function test_product_with_sales_is_archived_instead_of_deleted()
+    {
+        $product = Product::factory()->create(['category_id' => $this->category->id, 'is_active' => true]);
+        $sale = Sale::factory()->create(['user_id' => $this->admin->id]);
+        SaleDetail::create([
+            'sale_id' => $sale->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'price' => $product->price,
+            'subtotal' => $product->price,
+        ]);
+
+        $response = $this->actingAs($this->admin)->delete(route('products.destroy', $product));
+
+        $response->assertRedirect(route('products.index'));
+        $response->assertSessionHas('success');
+        $product->refresh();
+        $this->assertFalse((bool) $product->is_active);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mandatory Test Matrix: Form Produk (Strict Input Validation)
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_product_name_valid_examples_are_accepted(): void
+    {
+        $validProducts = [
+            'Beras SPHP Bulog',
+            'Minyakita 1 Liter',
+            'Bimoli 2 Liter',
+            'Indomie Goreng Spesial',
+            'Royco Ayam 100 g',
+            'Rinso 1.7 L',
+            'Produk A/B 500 ml',
+            'Pepsodent Action 123',
+            'Sembako & Bumbu + Saus',
+        ];
+
+        foreach ($validProducts as $name) {
+            $response = $this->actingAs($this->admin)->post(route('products.store'), [
+                'category_id' => $this->category->id,
+                'name' => $name,
+                'price' => 15000,
+                'stock' => 10,
+            ]);
+
+            $response->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('products', ['name' => $name]);
+        }
+    }
+
+    public function test_product_name_cannot_be_empty(): void
+    {
+        $response = $this->actingAs($this->admin)->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => '',
+            'price' => 10000,
+            'stock' => 5,
+        ]);
+
+        $response->assertSessionHasErrors(['name' => 'Nama produk wajib diisi.']);
+    }
+
+    public function test_product_name_whitespace_only_is_rejected(): void
+    {
+        $response = $this->actingAs($this->admin)->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => '       ',
+            'price' => 10000,
+            'stock' => 5,
+        ]);
+
+        $response->assertSessionHasErrors(['name' => 'Nama produk wajib diisi.']);
+    }
+
+    public function test_product_name_pure_digits_only_is_rejected(): void
+    {
+        $response = $this->actingAs($this->admin)->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => '55555555',
+            'price' => 10000,
+            'stock' => 5,
+        ]);
+
+        $response->assertSessionHasErrors(['name' => 'Nama produk tidak boleh hanya berupa angka.']);
+    }
+
+    public function test_product_name_symbols_only_is_rejected(): void
+    {
+        $invalidSymbols = ['.,--//', '....', '---'];
+
+        foreach ($invalidSymbols as $symbols) {
+            $response = $this->actingAs($this->admin)->post(route('products.store'), [
+                'category_id' => $this->category->id,
+                'name' => $symbols,
+                'price' => 10000,
+                'stock' => 5,
+            ]);
+
+            $response->assertSessionHasErrors(['name' => 'Nama produk harus memiliki huruf atau angka.']);
+        }
+    }
+
+    public function test_product_name_disallowed_symbols_is_rejected(): void
+    {
+        $invalidNames = [
+            'Produk!!!',
+            'Minyak @ Murah',
+            'Beras #1',
+            'Gula $ Diskon',
+            'Tepung * Premium',
+        ];
+
+        foreach ($invalidNames as $name) {
+            $response = $this->actingAs($this->admin)->post(route('products.store'), [
+                'category_id' => $this->category->id,
+                'name' => $name,
+                'price' => 10000,
+                'stock' => 5,
+            ]);
+
+            $response->assertSessionHasErrors([
+                'name' => 'Nama produk hanya boleh berisi huruf, angka, spasi, dan tanda baca yang diperbolehkan.',
+            ]);
+        }
+    }
+
+    public function test_product_name_exact_100_characters_is_accepted(): void
+    {
+        // 100 chars starting with letters and ending with letter
+        $name100 = 'Beras '.str_repeat('A', 94); // exactly 100 chars
+
+        $response = $this->actingAs($this->admin)->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => $name100,
+            'price' => 10000,
+            'stock' => 5,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('products', ['name' => $name100]);
+    }
+
+    public function test_product_name_101_characters_is_rejected(): void
+    {
+        $name101 = 'Beras '.str_repeat('A', 95); // 101 chars
+
+        $response = $this->actingAs($this->admin)->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => $name101,
+            'price' => 10000,
+            'stock' => 5,
+        ]);
+
+        $response->assertSessionHasErrors(['name' => 'Nama produk maksimal 100 karakter.']);
+    }
+
+    public function test_product_name_excess_spaces_are_normalized(): void
+    {
+        $this->actingAs($this->admin)->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => '   Beras    SPHP    Bulog   ',
+            'price' => 65000,
+            'stock' => 20,
+        ]);
+
+        $this->assertDatabaseHas('products', ['name' => 'Beras SPHP Bulog']);
+    }
+
+    public function test_product_update_with_valid_name_is_accepted(): void
+    {
+        $product = Product::factory()->create(['category_id' => $this->category->id, 'name' => 'Nama Lama']);
+
+        $response = $this->actingAs($this->admin)->put(route('products.update', $product), [
+            'category_id' => $this->category->id,
+            'name' => 'Bimoli 2 Liter (Pouch)',
+            'price' => 34000,
+            'stock' => 12,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'Bimoli 2 Liter (Pouch)']);
+    }
+
+    public function test_product_update_with_invalid_name_is_rejected(): void
+    {
+        $product = Product::factory()->create(['category_id' => $this->category->id, 'name' => 'Nama Lama']);
+
+        $response = $this->actingAs($this->admin)->put(route('products.update', $product), [
+            'category_id' => $this->category->id,
+            'name' => 'Produk Baru!!!',
+            'price' => 10000,
+            'stock' => 5,
+        ]);
+
+        $response->assertSessionHasErrors([
+            'name' => 'Nama produk hanya boleh berisi huruf, angka, spasi, dan tanda baca yang diperbolehkan.',
+        ]);
     }
 }

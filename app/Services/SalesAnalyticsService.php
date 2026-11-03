@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Sales Analytics Service
- * 
+ *
  * Business Rules:
  * - Analytics only include transactions with payment_status = 'Lunas'.
  * - Pending or Cancelled transactions do not contribute to revenue or units sold.
@@ -25,7 +25,7 @@ class SalesAnalyticsService
         return Sale::where('payment_status', 'Lunas')
             ->whereBetween('sale_date', [
                 $startDate->startOfDay()->format('Y-m-d H:i:s'),
-                $endDate->endOfDay()->format('Y-m-d H:i:s')
+                $endDate->endOfDay()->format('Y-m-d H:i:s'),
             ]);
     }
 
@@ -38,14 +38,26 @@ class SalesAnalyticsService
 
         $totalRevenue = (float) $currentQuery->sum('total_amount');
         $totalTransactions = $currentQuery->count();
-        
-        $totalUnitsSold = (int) SaleDetail::whereHas('sale', function($q) use ($startDate, $endDate) {
+
+        $totalUnitsSold = (int) SaleDetail::whereHas('sale', function ($q) use ($startDate, $endDate) {
             $q->where('payment_status', 'Lunas')
-              ->whereBetween('sale_date', [
-                  $startDate->startOfDay()->format('Y-m-d H:i:s'),
-                  $endDate->endOfDay()->format('Y-m-d H:i:s')
-              ]);
+                ->whereBetween('sale_date', [
+                    $startDate->startOfDay()->format('Y-m-d H:i:s'),
+                    $endDate->endOfDay()->format('Y-m-d H:i:s'),
+                ]);
         })->sum('quantity');
+
+        $grossProfitDetails = (float) SaleDetail::whereHas('sale', function ($q) use ($startDate, $endDate) {
+            $q->where('payment_status', 'Lunas')
+                ->whereBetween('sale_date', [
+                    $startDate->startOfDay()->format('Y-m-d H:i:s'),
+                    $endDate->endOfDay()->format('Y-m-d H:i:s'),
+                ]);
+        })->sum('profit');
+
+        $totalDiscount = (float) $currentQuery->sum('discount');
+        $totalProfit = max(0, $grossProfitDetails - $totalDiscount);
+        $profitMargin = $totalRevenue > 0 ? round(($totalProfit / $totalRevenue) * 100, 1) : 0.0;
 
         $avgTransaction = $totalTransactions > 0 ? $totalRevenue / $totalTransactions : 0;
 
@@ -59,18 +71,31 @@ class SalesAnalyticsService
         $prevQuery = $this->getBaseQuery($prevStartDate, $prevEndDate);
         $prevRevenue = (float) $prevQuery->sum('total_amount');
         $prevTransactions = $prevQuery->count();
+        $prevProfitDetails = (float) SaleDetail::whereHas('sale', function ($q) use ($prevStartDate, $prevEndDate) {
+            $q->where('payment_status', 'Lunas')
+                ->whereBetween('sale_date', [
+                    $prevStartDate->startOfDay()->format('Y-m-d H:i:s'),
+                    $prevEndDate->endOfDay()->format('Y-m-d H:i:s'),
+                ]);
+        })->sum('profit');
+        $prevProfit = max(0, $prevProfitDetails - (float) $prevQuery->sum('discount'));
 
         $revenueGrowth = $this->calculateGrowth($totalRevenue, $prevRevenue);
         $transactionGrowth = $this->calculateGrowth($totalTransactions, $prevTransactions);
+        $profitGrowth = $this->calculateGrowth($totalProfit, $prevProfit);
 
         return [
             'revenue' => $totalRevenue,
+            'profit' => $totalProfit,
+            'profit_margin' => $profitMargin,
             'transactions' => $totalTransactions,
             'units_sold' => $totalUnitsSold,
             'avg_transaction' => $avgTransaction,
             'revenue_growth' => $revenueGrowth,
             'transaction_growth' => $transactionGrowth,
+            'profit_growth' => $profitGrowth,
             'prev_revenue' => $prevRevenue,
+            'prev_profit' => $prevProfit,
         ];
     }
 
@@ -79,6 +104,7 @@ class SalesAnalyticsService
         if ($previous == 0) {
             return $current > 0 ? 100 : 0;
         }
+
         return (($current - $previous) / $previous) * 100;
     }
 
@@ -112,7 +138,7 @@ class SalesAnalyticsService
         foreach ($sales as $sale) {
             $dateStr = Carbon::parse($sale->sale_date)->format('Y-m-d');
             if (isset($trend[$dateStr])) {
-                $trend[$dateStr]['revenue'] += (float)$sale->total_amount;
+                $trend[$dateStr]['revenue'] += (float) $sale->total_amount;
                 $trend[$dateStr]['transactions'] += 1;
             }
         }
@@ -126,12 +152,12 @@ class SalesAnalyticsService
     public function getProductPerformance(Carbon $startDate, Carbon $endDate): array
     {
         $details = SaleDetail::with('product')
-            ->whereHas('sale', function($q) use ($startDate, $endDate) {
+            ->whereHas('sale', function ($q) use ($startDate, $endDate) {
                 $q->where('payment_status', 'Lunas')
-                  ->whereBetween('sale_date', [
-                      $startDate->startOfDay()->format('Y-m-d H:i:s'),
-                      $endDate->endOfDay()->format('Y-m-d H:i:s')
-                  ]);
+                    ->whereBetween('sale_date', [
+                        $startDate->startOfDay()->format('Y-m-d H:i:s'),
+                        $endDate->endOfDay()->format('Y-m-d H:i:s'),
+                    ]);
             })
             ->get();
 
@@ -140,7 +166,7 @@ class SalesAnalyticsService
 
         foreach ($details as $detail) {
             $productId = $detail->product_id;
-            if (!isset($products[$productId])) {
+            if (! isset($products[$productId])) {
                 $products[$productId] = [
                     'id' => $productId,
                     'name' => $detail->product->name ?? 'Unknown',
@@ -158,11 +184,11 @@ class SalesAnalyticsService
             $product['contribution'] = $totalRevenue > 0 ? ($product['revenue'] / $totalRevenue) * 100 : 0;
         }
 
-        usort($products, fn($a, $b) => $b['revenue'] <=> $a['revenue']);
+        usort($products, fn ($a, $b) => $b['revenue'] <=> $a['revenue']);
 
         // Split into Top and Low
         $top = array_slice($products, 0, 5);
-        
+
         // Low performing: products that were sold but have the lowest revenue
         // Does not include products with 0 sales (as they aren't in the details)
         $low = array_slice(array_reverse($products), 0, 5);
@@ -170,7 +196,7 @@ class SalesAnalyticsService
             $low = []; // Don't show low if there are barely any products
         } else {
             // Re-sort low by lowest revenue ascending
-            usort($low, fn($a, $b) => $a['revenue'] <=> $b['revenue']);
+            usort($low, fn ($a, $b) => $a['revenue'] <=> $b['revenue']);
         }
 
         return [
@@ -185,12 +211,12 @@ class SalesAnalyticsService
     public function getCategoryPerformance(Carbon $startDate, Carbon $endDate): array
     {
         $details = SaleDetail::with('product.category')
-            ->whereHas('sale', function($q) use ($startDate, $endDate) {
+            ->whereHas('sale', function ($q) use ($startDate, $endDate) {
                 $q->where('payment_status', 'Lunas')
-                  ->whereBetween('sale_date', [
-                      $startDate->startOfDay()->format('Y-m-d H:i:s'),
-                      $endDate->endOfDay()->format('Y-m-d H:i:s')
-                  ]);
+                    ->whereBetween('sale_date', [
+                        $startDate->startOfDay()->format('Y-m-d H:i:s'),
+                        $endDate->endOfDay()->format('Y-m-d H:i:s'),
+                    ]);
             })
             ->get();
 
@@ -198,10 +224,12 @@ class SalesAnalyticsService
         $totalRevenue = 0;
 
         foreach ($details as $detail) {
-            if (!$detail->product || !$detail->product->category) continue;
-            
+            if (! $detail->product || ! $detail->product->category) {
+                continue;
+            }
+
             $catId = $detail->product->category_id;
-            if (!isset($categories[$catId])) {
+            if (! isset($categories[$catId])) {
                 $categories[$catId] = [
                     'name' => $detail->product->category->name,
                     'revenue' => 0,
@@ -217,7 +245,7 @@ class SalesAnalyticsService
             $category['contribution'] = $totalRevenue > 0 ? ($category['revenue'] / $totalRevenue) * 100 : 0;
         }
 
-        usort($categories, fn($a, $b) => $b['revenue'] <=> $a['revenue']);
+        usort($categories, fn ($a, $b) => $b['revenue'] <=> $a['revenue']);
 
         return $categories;
     }
@@ -235,7 +263,7 @@ class SalesAnalyticsService
 
         foreach ($sales as $sale) {
             $customerId = $sale->customer_id;
-            if (!isset($customers[$customerId])) {
+            if (! isset($customers[$customerId])) {
                 $customers[$customerId] = [
                     'name' => $sale->customer->name ?? 'Unknown',
                     'revenue' => 0,
@@ -247,10 +275,10 @@ class SalesAnalyticsService
         }
 
         $topSpending = $customers;
-        usort($topSpending, fn($a, $b) => $b['revenue'] <=> $a['revenue']);
-        
+        usort($topSpending, fn ($a, $b) => $b['revenue'] <=> $a['revenue']);
+
         $mostFrequent = $customers;
-        usort($mostFrequent, fn($a, $b) => $b['transactions'] <=> $a['transactions']);
+        usort($mostFrequent, fn ($a, $b) => $b['transactions'] <=> $a['transactions']);
 
         return [
             'top_spending' => array_slice($topSpending, 0, 5),
@@ -276,13 +304,13 @@ class SalesAnalyticsService
         }
 
         // Insight 2: Top Product
-        if (!empty($products['top'])) {
+        if (! empty($products['top'])) {
             $topProduct = $products['top'][0]['name'];
             $insights[] = "Produk '{$topProduct}' menjadi produk dengan kontribusi omzet terbesar.";
         }
 
         // Insight 3: Top Category
-        if (!empty($categories)) {
+        if (! empty($categories)) {
             $topCategory = $categories[0]['name'];
             $insights[] = "Penjualan kategori '{$topCategory}' menyumbang kontribusi terbesar pada periode ini.";
         }

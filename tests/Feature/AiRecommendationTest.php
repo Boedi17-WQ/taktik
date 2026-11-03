@@ -9,18 +9,21 @@ use App\Models\User;
 use App\Services\AiRecommendationService;
 use App\Services\BusinessContextService;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AiRecommendationTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected User $user;
+
     protected function setUp(): void
     {
         parent::setUp();
-        // Point to mysql umkm_bi database since php lacks pdo_sqlite
+        $this->user = User::factory()->create();
         config([
-            'database.default' => 'mysql',
-            'database.connections.mysql.database' => 'umkm_bi',
             'taktik.ai.api_key' => '',
             'taktik.ai.provider' => 'gemini',
         ]);
@@ -28,7 +31,7 @@ class AiRecommendationTest extends TestCase
 
     protected function getTestUser(): User
     {
-        return User::first();
+        return $this->user;
     }
 
     /**
@@ -47,7 +50,7 @@ class AiRecommendationTest extends TestCase
     {
         $user = $this->getTestUser();
         $response = $this->actingAs($user)->get(route('recommendations.index'));
-        
+
         $response->assertStatus(200);
         $response->assertSee('Rekomendasi Strategi AI');
         $response->assertSee('Ringkasan Data Aktual');
@@ -81,7 +84,7 @@ class AiRecommendationTest extends TestCase
     {
         $user = $this->getTestUser();
         $response = $this->actingAs($user)->post(route('recommendations.generate'), [
-            'period' => 'invalid_random_period'
+            'period' => 'invalid_random_period',
         ]);
 
         $response->assertSessionHasErrors('period');
@@ -122,7 +125,7 @@ class AiRecommendationTest extends TestCase
                                 'text' => json_encode([
                                     'summary' => 'Penjualan stabil dengan konsentrasi pada produk sembako utama.',
                                     'data_limitations' => [
-                                        'Data penjualan baru memiliki 1 transaksi lunas.'
+                                        'Data penjualan baru memiliki 1 transaksi lunas.',
                                     ],
                                     'recommendations' => [
                                         [
@@ -132,19 +135,19 @@ class AiRecommendationTest extends TestCase
                                             'problem_or_opportunity' => 'Produk habis memiliki permintaan namun stok kosong.',
                                             'data_evidence' => 'Stok 0 unit, batas minimum 11 unit.',
                                             'suggested_action' => 'Pesan 20 unit dari supplier langganan.',
-                                            'risk_or_limitation_note' => 'Periksa masa kedaluwarsa sebelum memesan partai besar.'
-                                        ]
-                                    ]
-                                ])
-                            ]
-                        ]
-                    ]
-                ]
-            ]
+                                            'risk_or_limitation_note' => 'Periksa masa kedaluwarsa sebelum memesan partai besar.',
+                                        ],
+                                    ],
+                                ]),
+                            ],
+                        ],
+                    ],
+                ],
+            ],
         ];
 
         Http::fake([
-            'https://generativelanguage.googleapis.com/*' => Http::response($mockPayload, 200)
+            'https://generativelanguage.googleapis.com/*' => Http::response($mockPayload, 200),
         ]);
 
         $service = app(AiRecommendationService::class);
@@ -154,7 +157,7 @@ class AiRecommendationTest extends TestCase
 
         $this->assertEquals('success', $result['status']);
         $this->assertCount(1, $result['data']['recommendations']);
-        
+
         $rec = $result['data']['recommendations'][0];
         $this->assertInstanceOf(AiRecommendation::class, $rec);
         $this->assertEquals('Segera Restock Produk Kritis', $rec->title);
@@ -176,9 +179,9 @@ class AiRecommendationTest extends TestCase
             'https://generativelanguage.googleapis.com/*' => Http::response([
                 'error' => [
                     'code' => 429,
-                    'message' => 'Resource has been exhausted (e.g. check quota).'
-                ]
-            ], 429)
+                    'message' => 'Resource has been exhausted (e.g. check quota).',
+                ],
+            ], 429),
         ]);
 
         $service = app(AiRecommendationService::class);
@@ -237,19 +240,19 @@ class AiRecommendationTest extends TestCase
                                             'problem_or_opportunity' => 'Stok menipis.',
                                             'data_evidence' => 'Stok tersisa 5.',
                                             'suggested_action' => 'Restock 10 unit.',
-                                            'risk_or_limitation_note' => 'Cek anggaran.'
-                                        ]
-                                    ]
-                                ])
-                            ]
-                        ]
-                    ]
-                ]
-            ]
+                                            'risk_or_limitation_note' => 'Cek anggaran.',
+                                        ],
+                                    ],
+                                ]),
+                            ],
+                        ],
+                    ],
+                ],
+            ],
         ];
 
         Http::fake([
-            'https://generativelanguage.googleapis.com/*' => Http::response($mockPayload, 200)
+            'https://generativelanguage.googleapis.com/*' => Http::response($mockPayload, 200),
         ]);
 
         $service = app(AiRecommendationService::class);

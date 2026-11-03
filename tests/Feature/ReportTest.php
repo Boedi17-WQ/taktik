@@ -2,21 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\User;
 use App\Services\ReportService;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ReportTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected User $user;
+
     protected function setUp(): void
     {
         parent::setUp();
-        // Use active MySQL database without wiping
-        config([
-            'database.default' => 'mysql',
-            'database.connections.mysql.database' => 'umkm_bi',
-        ]);
+        $this->user = User::factory()->create();
     }
 
     /**
@@ -42,12 +44,7 @@ class ReportTest extends TestCase
      */
     public function test_authenticated_user_can_access_reports_page(): void
     {
-        $user = User::first();
-        if (!$user) {
-            $this->markTestSkipped('No user found in database.');
-        }
-
-        $response = $this->actingAs($user)->get('/reports');
+        $response = $this->actingAs($this->user)->get('/reports');
 
         $response->assertStatus(200);
         $response->assertSee('Laporan Bisnis &amp; Penjualan', false);
@@ -64,12 +61,7 @@ class ReportTest extends TestCase
      */
     public function test_date_validation_rejects_invalid_date_range(): void
     {
-        $user = User::first();
-        if (!$user) {
-            $this->markTestSkipped('No user found in database.');
-        }
-
-        $response = $this->actingAs($user)->get('/reports?start_date=2026-10-20&end_date=2026-10-10');
+        $response = $this->actingAs($this->user)->get('/reports?start_date=2026-10-20&end_date=2026-10-10');
 
         $response->assertStatus(302);
         $response->assertSessionHasErrors(['end_date']);
@@ -80,12 +72,7 @@ class ReportTest extends TestCase
      */
     public function test_authenticated_user_can_filter_reports_with_valid_dates(): void
     {
-        $user = User::first();
-        if (!$user) {
-            $this->markTestSkipped('No user found in database.');
-        }
-
-        $response = $this->actingAs($user)->get('/reports?start_date=2026-01-01&end_date=2026-12-31');
+        $response = $this->actingAs($this->user)->get('/reports?start_date=2026-01-01&end_date=2026-12-31');
 
         $response->assertStatus(200);
         $response->assertViewHas('salesData');
@@ -98,12 +85,7 @@ class ReportTest extends TestCase
      */
     public function test_empty_state_rendered_for_period_without_sales(): void
     {
-        $user = User::first();
-        if (!$user) {
-            $this->markTestSkipped('No user found in database.');
-        }
-
-        $response = $this->actingAs($user)->get('/reports?start_date=2020-01-01&end_date=2020-01-31');
+        $response = $this->actingAs($this->user)->get('/reports?start_date=2020-01-01&end_date=2020-01-31');
 
         $response->assertStatus(200);
         $response->assertSee('Tidak Ada Transaksi');
@@ -156,6 +138,8 @@ class ReportTest extends TestCase
      */
     public function test_inventory_status_report_computes_stock_levels(): void
     {
+        Product::factory()->create();
+
         $service = app(ReportService::class);
         $report = $service->getInventoryStatusReport();
 
@@ -173,12 +157,7 @@ class ReportTest extends TestCase
      */
     public function test_authenticated_user_can_export_csv(): void
     {
-        $user = User::first();
-        if (!$user) {
-            $this->markTestSkipped('No user found in database.');
-        }
-
-        $response = $this->actingAs($user)->get('/reports/export-csv?start_date=2026-01-01&end_date=2026-12-31');
+        $response = $this->actingAs($this->user)->get('/reports/export-csv?start_date=2026-01-01&end_date=2026-12-31');
 
         $response->assertStatus(200);
         $this->assertEquals('text/csv; charset=UTF-8', $response->headers->get('content-type'));
@@ -200,12 +179,7 @@ class ReportTest extends TestCase
      */
     public function test_authenticated_user_can_export_pdf(): void
     {
-        $user = User::first();
-        if (!$user) {
-            $this->markTestSkipped('No user found in database.');
-        }
-
-        $response = $this->actingAs($user)->get('/reports/export-pdf?start_date=2026-01-01&end_date=2026-12-31');
+        $response = $this->actingAs($this->user)->get('/reports/export-pdf?start_date=2026-01-01&end_date=2026-12-31');
 
         $response->assertStatus(200);
         $this->assertEquals('application/pdf', $response->headers->get('content-type'));
@@ -223,12 +197,7 @@ class ReportTest extends TestCase
      */
     public function test_export_pdf_with_empty_period_returns_valid_pdf(): void
     {
-        $user = User::first();
-        if (!$user) {
-            $this->markTestSkipped('No user found in database.');
-        }
-
-        $response = $this->actingAs($user)->get('/reports/export-pdf?start_date=2020-01-01&end_date=2020-01-31');
+        $response = $this->actingAs($this->user)->get('/reports/export-pdf?start_date=2020-01-01&end_date=2020-01-31');
 
         $response->assertStatus(200);
         $this->assertEquals('application/pdf', $response->headers->get('content-type'));
@@ -236,4 +205,3 @@ class ReportTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $response->getContent());
     }
 }
-

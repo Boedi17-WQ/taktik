@@ -169,9 +169,9 @@
     </div>
 
     {{-- Navigation Tabs --}}
-    <div class="mb-6 blur-fade no-print" style="display:flex; border-bottom:1px solid var(--color-border); gap:8px;">
+    <div class="mb-6 blur-fade no-print flex items-center border-b border-[var(--color-border)] gap-2 overflow-x-auto no-scrollbar pb-1" style="-webkit-overflow-scrolling: touch; white-space: nowrap;">
         <a href="{{ route('reports.index', ['start_date' => $startDateFormatted, 'end_date' => $endDateFormatted, 'tab' => 'sales']) }}"
-           class="tab-link {{ $tab === 'sales' ? 'active' : '' }}"
+           class="tab-link shrink-0 {{ $tab === 'sales' ? 'active' : '' }}"
            style="padding:10px 16px; font-size:0.875rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; border-bottom:2px solid {{ $tab === 'sales' ? '#000000' : 'transparent' }}; color:{{ $tab === 'sales' ? '#000000' : 'var(--color-text-secondary)' }};">
             <svg style="width:16px; height:16px;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v.375c0 .621.504 1.125 1.125 1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125H18" />
@@ -183,7 +183,7 @@
         </a>
 
         <a href="{{ route('reports.index', ['start_date' => $startDateFormatted, 'end_date' => $endDateFormatted, 'tab' => 'products']) }}"
-           class="tab-link {{ $tab === 'products' ? 'active' : '' }}"
+           class="tab-link shrink-0 {{ $tab === 'products' ? 'active' : '' }}"
            style="padding:10px 16px; font-size:0.875rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; border-bottom:2px solid {{ $tab === 'products' ? '#000000' : 'transparent' }}; color:{{ $tab === 'products' ? '#000000' : 'var(--color-text-secondary)' }};">
             <svg style="width:16px; height:16px;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
@@ -195,7 +195,7 @@
         </a>
 
         <a href="{{ route('reports.index', ['start_date' => $startDateFormatted, 'end_date' => $endDateFormatted, 'tab' => 'inventory']) }}"
-           class="tab-link {{ $tab === 'inventory' ? 'active' : '' }}"
+           class="tab-link shrink-0 {{ $tab === 'inventory' ? 'active' : '' }}"
            style="padding:10px 16px; font-size:0.875rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; border-bottom:2px solid {{ $tab === 'inventory' ? '#000000' : 'transparent' }}; color:{{ $tab === 'inventory' ? '#000000' : 'var(--color-text-secondary)' }};">
             <svg style="width:16px; height:16px;" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
@@ -212,18 +212,27 @@
     {{-- ======================================================== --}}
     @if($tab === 'sales')
         {{-- KPI Cards Grid --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 mb-6 blur-fade">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6 blur-fade">
             {{-- Omzet --}}
-            <div class="kpi-card magic-card">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Penjualan Lunas</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     Rp {{ number_format($salesData['summary']['total_revenue'], 0, ',', '.') }}
                 </p>
-                <span class="kpi-card__change" style="color:var(--color-text-secondary)">Omzet bersih periode ini</span>
+                <span class="kpi-card__change" style="color:var(--color-text-secondary)">Omzet kotor periode ini</span>
+            </div>
+
+            {{-- Laba Kotor --}}
+            <div class="kpi-card">
+                <p class="kpi-card__label">Estimasi Laba Kotor</p>
+                <p class="kpi-card__value" style="font-size:1.25rem; color:#10b981;">
+                    Rp {{ number_format($salesData['summary']['total_profit'] ?? 0, 0, ',', '.') }}
+                </p>
+                <span class="kpi-card__change" style="color:var(--color-text-secondary)">Keuntungan kotor produk</span>
             </div>
 
             {{-- Transaksi --}}
-            <div class="kpi-card magic-card" style="border-left: 4px solid #111111;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Transaksi Selesai</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ number_format($salesData['summary']['total_transactions'], 0, ',', '.') }}
@@ -232,7 +241,7 @@
             </div>
 
             {{-- Units Sold --}}
-            <div class="kpi-card magic-card" style="border-left: 4px solid #525252;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Unit Terjual</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ number_format($salesData['summary']['total_units_sold'], 0, ',', '.') }} Unit
@@ -241,7 +250,7 @@
             </div>
 
             {{-- AOV --}}
-            <div class="kpi-card magic-card" style="border-left: 4px solid #737373;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Rata-Rata Transaksi</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     Rp {{ number_format($salesData['summary']['avg_transaction_value'], 0, ',', '.') }}
@@ -250,7 +259,7 @@
             </div>
 
             {{-- Diskon --}}
-            <div class="kpi-card magic-card" style="border-left: 4px solid #E5E5E5;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Diskon</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     Rp {{ number_format($salesData['summary']['total_discount'], 0, ',', '.') }}
@@ -283,8 +292,8 @@
                     </p>
                 </div>
             @else
-                <div class="table-responsive" style="overflow-x:auto;">
-                    <table class="table" style="width:100%; border-collapse:collapse; font-size:0.875rem;">
+                <div class="table-responsive">
+                    <table class="table" style="width:100%; min-width:860px; border-collapse:collapse; font-size:0.875rem;">
                         <thead>
                             <tr style="background-color:var(--color-bg-secondary); border-bottom:1px solid var(--color-border); text-align:left;">
                                 <th style="padding:12px 16px; font-weight:600; width:50px;">No</th>
@@ -379,7 +388,7 @@
     @if($tab === 'products')
         {{-- Product Performance Summary --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 blur-fade">
-            <div class="kpi-card magic-card">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Produk Berkontribusi</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ $productPerformance['summary']['total_products_sold'] }} Produk
@@ -387,7 +396,7 @@
                 <span class="kpi-card__change" style="color:var(--color-text-secondary)">Mencatatkan penjualan periode ini</span>
             </div>
 
-            <div class="kpi-card magic-card" style="border-left: 4px solid #111111;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Unit Produk Terjual</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ number_format($productPerformance['summary']['total_units_sold'], 0, ',', '.') }} Unit
@@ -395,7 +404,7 @@
                 <span class="kpi-card__change" style="color:var(--color-text-primary)">Volume seluruh produk</span>
             </div>
 
-            <div class="kpi-card magic-card" style="border-left: 4px solid #737373;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Nilai Penjualan Produk</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     Rp {{ number_format($productPerformance['summary']['total_revenue'], 0, ',', '.') }}
@@ -427,8 +436,8 @@
                     </p>
                 </div>
             @else
-                <div class="table-responsive" style="overflow-x:auto;">
-                    <table class="table" style="width:100%; border-collapse:collapse; font-size:0.875rem;">
+                <div class="table-responsive">
+                    <table class="table" style="width:100%; min-width:860px; border-collapse:collapse; font-size:0.875rem;">
                         <thead>
                             <tr style="background-color:var(--color-bg-secondary); border-bottom:1px solid var(--color-border); text-align:left;">
                                 <th style="padding:12px 16px; font-weight:600; width:60px; text-align:center;">Rank</th>
@@ -493,8 +502,8 @@
     {{-- ======================================================== --}}
     @if($tab === 'inventory')
         {{-- Inventory KPI Cards --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 blur-fade">
-            <div class="kpi-card magic-card">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 blur-fade">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Item Katalog (SKU)</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ $inventoryData['summary']['total_skus'] }} SKU
@@ -502,7 +511,7 @@
                 <span class="kpi-card__change" style="color:var(--color-text-secondary)">Seluruh variasi produk</span>
             </div>
 
-            <div class="kpi-card magic-card" style="border-left: 4px solid #111111;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Unit Fisik Stok</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ number_format($inventoryData['summary']['total_stock_units'], 0, ',', '.') }} Unit
@@ -510,7 +519,7 @@
                 <span class="kpi-card__change" style="color:var(--color-text-primary)">Akumulasi kuantitas stok fisik</span>
             </div>
 
-            <div class="kpi-card magic-card" style="border-left: 4px solid #737373;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Stok Kritis (Menipis)</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ $inventoryData['summary']['low_stock_count'] }} Produk
@@ -518,7 +527,7 @@
                 <span class="kpi-card__change" style="color:var(--color-text-secondary)">Di bawah batas minimum</span>
             </div>
 
-            <div class="kpi-card magic-card" style="border-left: 4px solid #000000;">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Stok Habis (Kosong)</p>
                 <p class="kpi-card__value" style="font-size:1.25rem;">
                     {{ $inventoryData['summary']['out_of_stock_count'] }} Produk
@@ -537,8 +546,8 @@
                 </span>
             </div>
 
-            <div class="table-responsive" style="overflow-x:auto;">
-                <table class="table" style="width:100%; border-collapse:collapse; font-size:0.875rem;">
+            <div class="table-responsive">
+                <table class="table" style="width:100%; min-width:760px; border-collapse:collapse; font-size:0.875rem;">
                     <thead>
                         <tr style="background-color:var(--color-bg-secondary); border-bottom:1px solid var(--color-border); text-align:left;">
                             <th style="padding:12px 16px; font-weight:600; width:50px;">No</th>

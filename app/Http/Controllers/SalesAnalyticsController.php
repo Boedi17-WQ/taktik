@@ -8,22 +8,19 @@ use Illuminate\Http\Request;
 
 class SalesAnalyticsController extends Controller
 {
-    private SalesAnalyticsService $analyticsService;
-
-    public function __construct(SalesAnalyticsService $analyticsService)
-    {
-        $this->analyticsService = $analyticsService;
-    }
+    public function __construct(
+        private SalesAnalyticsService $analyticsService
+    ) {}
 
     public function index(Request $request)
     {
         // Parse dates
-        $startDate = $request->filled('start_date') 
-            ? Carbon::parse($request->start_date) 
+        $startDate = $request->filled('start_date')
+            ? Carbon::parse($request->start_date)
             : Carbon::now()->subDays(30);
-            
-        $endDate = $request->filled('end_date') 
-            ? Carbon::parse($request->end_date) 
+
+        $endDate = $request->filled('end_date')
+            ? Carbon::parse($request->end_date)
             : Carbon::now();
 
         // Validate dates

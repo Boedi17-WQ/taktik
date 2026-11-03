@@ -3,27 +3,27 @@
     ['label' => 'Analisis Penjualan']
 ]">
 
-    <div class="mb-6 blur-fade" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div class="mb-6 blur-fade flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
             <h1 style="font-size:1.5rem; font-weight:700; color:var(--color-text-primary); margin-bottom:4px;">Analisis Penjualan</h1>
             <p style="font-size:0.875rem; color:var(--color-text-secondary);">Pahami performa bisnis berdasarkan data transaksi tercatat.</p>
         </div>
         
-        <form method="GET" action="{{ route('analytics.index') }}" style="display:flex; align-items:center; gap:12px; background-color:var(--color-bg-secondary); padding:8px 16px; border-radius:var(--radius-md); border:1px solid var(--color-border);">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <label for="start_date" style="font-size:0.75rem; color:var(--color-text-secondary);">Mulai:</label>
-                <input type="date" name="start_date" id="start_date" value="{{ $startDate->format('Y-m-d') }}" class="form-input" style="padding:4px 8px; font-size:0.75rem; width:120px;" required>
+        <form method="GET" action="{{ route('analytics.index') }}" class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto" style="background-color:var(--color-bg-secondary); padding:8px 12px; border-radius:var(--radius-md); border:1px solid var(--color-border);">
+            <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+                <label for="start_date" style="font-size:0.75rem; color:var(--color-text-secondary); white-space:nowrap;">Mulai:</label>
+                <input type="date" name="start_date" id="start_date" value="{{ $startDate->format('Y-m-d') }}" class="form-input flex-1 sm:w-32" style="padding:4px 8px; font-size:0.75rem;" required>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <label for="end_date" style="font-size:0.75rem; color:var(--color-text-secondary);">Sampai:</label>
-                <input type="date" name="end_date" id="end_date" value="{{ $endDate->format('Y-m-d') }}" class="form-input" style="padding:4px 8px; font-size:0.75rem; width:120px;" required>
+            <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+                <label for="end_date" style="font-size:0.75rem; color:var(--color-text-secondary); white-space:nowrap;">Sampai:</label>
+                <input type="date" name="end_date" id="end_date" value="{{ $endDate->format('Y-m-d') }}" class="form-input flex-1 sm:w-32" style="padding:4px 8px; font-size:0.75rem;" required>
             </div>
-            <button type="submit" class="btn btn--primary btn--sm" style="padding:4px 12px;">Filter</button>
+            <button type="submit" class="btn btn--primary btn--sm w-full sm:w-auto justify-center" style="padding:4px 12px; height:30px;">Filter</button>
         </form>
     </div>
 
     @if(session('error'))
-        <div style="margin-bottom:16px; padding:12px; background-color:var(--color-bg-secondary); border-left:3px solid var(--color-text-primary); font-size:0.875rem; color:var(--color-text-primary);">
+        <div style="margin-bottom:16px; padding:12px; background-color:var(--color-bg-secondary); border:1px solid var(--color-border); border-radius:var(--radius-sm); font-size:0.875rem; color:var(--color-text-primary);">
             {{ session('error') }}
         </div>
     @endif
@@ -59,7 +59,7 @@
 
         {{-- KPIs --}}
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 blur-fade">
-            <div class="kpi-card magic-card">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Pendapatan</p>
                 <p class="kpi-card__value" x-data="numberTicker({target: {{ $kpis['revenue'] }}, prefix: 'Rp '})" x-init="start()" x-text="display">—</p>
                 @if($kpis['revenue_growth'] != 0)
@@ -71,7 +71,7 @@
                 @endif
             </div>
 
-            <div class="kpi-card magic-card">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Total Transaksi</p>
                 <p class="kpi-card__value" x-data="numberTicker({target: {{ $kpis['transactions'] }}})" x-init="start()" x-text="display">—</p>
                 @if($kpis['transaction_growth'] != 0)
@@ -83,13 +83,13 @@
                 @endif
             </div>
 
-            <div class="kpi-card magic-card">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Unit Terjual</p>
                 <p class="kpi-card__value" x-data="numberTicker({target: {{ $kpis['units_sold'] }}})" x-init="start()" x-text="display">—</p>
                 <span class="kpi-card__change" style="color:var(--color-text-secondary)">Berdasarkan qty produk</span>
             </div>
 
-            <div class="kpi-card magic-card">
+            <div class="kpi-card">
                 <p class="kpi-card__label">Rata-rata Transaksi</p>
                 <p class="kpi-card__value" x-data="numberTicker({target: {{ $kpis['avg_transaction'] }}, prefix: 'Rp '})" x-init="start()" x-text="display">—</p>
                 <span class="kpi-card__change" style="color:var(--color-text-secondary)">Nilai per transaksi</span>
@@ -109,8 +109,8 @@
             <div class="card card--padded blur-fade">
                 <h2 style="font-size:1rem; font-weight:600; color:var(--color-text-primary); margin-bottom:16px;">Produk Terlaris (Top 5)</h2>
                 @if(count($products['top']) > 0)
-                    <div style="overflow-x:auto;">
-                        <table style="width:100%; text-align:left; border-collapse:collapse;">
+                    <div class="table-responsive">
+                        <table style="width:100%; min-width:440px; text-align:left; border-collapse:collapse;">
                             <thead>
                                 <tr style="border-bottom:1px solid var(--color-border); font-size:0.75rem; text-transform:uppercase; color:var(--color-text-secondary);">
                                     <th style="padding:8px 0; font-weight:600;">Produk</th>
@@ -140,8 +140,8 @@
             <div class="card card--padded blur-fade">
                 <h2 style="font-size:1rem; font-weight:600; color:var(--color-text-primary); margin-bottom:16px;">Produk Performa Rendah</h2>
                 @if(count($products['low']) > 0)
-                    <div style="overflow-x:auto;">
-                        <table style="width:100%; text-align:left; border-collapse:collapse;">
+                    <div class="table-responsive">
+                        <table style="width:100%; min-width:380px; text-align:left; border-collapse:collapse;">
                             <thead>
                                 <tr style="border-bottom:1px solid var(--color-border); font-size:0.75rem; text-transform:uppercase; color:var(--color-text-secondary);">
                                     <th style="padding:8px 0; font-weight:600;">Produk</th>
@@ -171,8 +171,8 @@
             <div class="card card--padded blur-fade">
                 <h2 style="font-size:1rem; font-weight:600; color:var(--color-text-primary); margin-bottom:16px;">Performa Kategori</h2>
                 @if(count($categories) > 0)
-                    <div style="overflow-x:auto;">
-                        <table style="width:100%; text-align:left; border-collapse:collapse;">
+                    <div class="table-responsive">
+                        <table style="width:100%; min-width:440px; text-align:left; border-collapse:collapse;">
                             <thead>
                                 <tr style="border-bottom:1px solid var(--color-border); font-size:0.75rem; text-transform:uppercase; color:var(--color-text-secondary);">
                                     <th style="padding:8px 0; font-weight:600;">Kategori</th>
