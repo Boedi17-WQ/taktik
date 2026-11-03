@@ -26,19 +26,30 @@
         {{-- Header & Search --}}
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <div>
-                <h2 style="font-size:1.125rem; font-weight:600; color:var(--color-text-primary);">Daftar Produk Toko</h2>
-                <p style="font-size:0.8125rem; color:var(--color-text-secondary); margin-top:2px;">
+                <h2 class="text-lg font-bold text-neutral-900 tracking-tight">Daftar Produk Toko</h2>
+                <p class="text-xs text-neutral-500 mt-0.5">
                     Kelola data katalog sembako, stok, harga, dan status ketersediaan barang.
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
                 <form action="{{ route('products.index') }}" method="GET" class="flex w-full sm:w-auto">
                     <input type="hidden" name="status" value="{{ $status ?? 'active' }}">
-                    <input type="text" name="search" value="{{ request('search') }}" class="form-input flex-1 sm:w-60" placeholder="Cari nama produk..." style="height:36px; border-radius:4px 0 0 4px; font-size:0.8125rem;">
-                    <button type="submit" class="btn btn--secondary" style="height:36px; border-radius:0 4px 4px 0; border-left:0; padding:0 14px; font-size:0.8125rem;">Cari</button>
+                    <div class="relative flex-1 sm:w-64">
+                        <input type="text" name="search" value="{{ request('search') }}" 
+                               class="w-full h-9 pl-9 pr-3 text-xs bg-white rounded-l-lg border border-neutral-200 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all" 
+                               placeholder="Cari nama produk...">
+                        <div class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <button type="submit" class="h-9 px-4 text-xs font-medium rounded-r-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border border-l-0 border-neutral-200 transition-colors">
+                        Cari
+                    </button>
                 </form>
-                <a href="{{ route('products.create') }}" class="btn btn--primary btn--sm justify-center w-full sm:w-auto" style="height:36px; white-space:nowrap;">
-                    <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <a href="{{ route('products.create') }}" class="inline-flex items-center justify-center gap-1.5 h-9 px-4 text-xs font-semibold rounded-lg bg-black text-white hover:bg-neutral-800 transition-all shadow-xs w-full sm:w-auto shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
                     Tambah Produk
@@ -46,102 +57,127 @@
             </div>
         </div>
 
-        {{-- Filter Tabs (Aktif vs Diarsipkan) --}}
-        <div class="flex items-center gap-2 border-b border-[var(--color-border)] mb-4 pb-2 overflow-x-auto no-scrollbar" style="-webkit-overflow-scrolling: touch; white-space: nowrap;">
+        {{-- Filter Tabs (Aktif vs Diarsipkan vs Semua) --}}
+        <div class="flex items-center gap-2 border-b border-neutral-200 mb-5 pb-3 overflow-x-auto no-scrollbar">
             <a href="{{ route('products.index', ['status' => 'active', 'search' => request('search')]) }}" 
-               class="px-3.5 py-1.5 text-xs font-semibold rounded shrink-0 transition-colors {{ ($status ?? 'active') === 'active' ? 'bg-[#111111] text-white' : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-secondary)]' }}">
-                Katalog Aktif ({{ $activeCount ?? 0 }})
+               class="px-3.5 py-1.5 text-xs font-medium rounded-lg shrink-0 transition-colors {{ ($status ?? 'active') === 'active' ? 'bg-black text-white font-semibold shadow-xs' : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100' }}">
+                Katalog Aktif <span class="ml-1 opacity-75 font-normal">({{ $activeCount ?? 0 }})</span>
             </a>
             <a href="{{ route('products.index', ['status' => 'archived', 'search' => request('search')]) }}" 
-               class="px-3.5 py-1.5 text-xs font-semibold rounded shrink-0 transition-colors {{ ($status ?? 'active') === 'archived' ? 'bg-[#111111] text-white' : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-secondary)]' }}">
-                Diarsipkan / Historis ({{ $archivedCount ?? 0 }})
+               class="px-3.5 py-1.5 text-xs font-medium rounded-lg shrink-0 transition-colors {{ ($status ?? 'active') === 'archived' ? 'bg-black text-white font-semibold shadow-xs' : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100' }}">
+                Diarsipkan / Historis <span class="ml-1 opacity-75 font-normal">({{ $archivedCount ?? 0 }})</span>
             </a>
             <a href="{{ route('products.index', ['status' => 'all', 'search' => request('search')]) }}" 
-               class="px-3.5 py-1.5 text-xs font-semibold rounded shrink-0 transition-colors {{ ($status ?? 'active') === 'all' ? 'bg-[#111111] text-white' : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-secondary)]' }}">
-                Semua ({{ ($activeCount ?? 0) + ($archivedCount ?? 0) }})
+               class="px-3.5 py-1.5 text-xs font-medium rounded-lg shrink-0 transition-colors {{ ($status ?? 'active') === 'all' ? 'bg-black text-white font-semibold shadow-xs' : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100' }}">
+                Semua <span class="ml-1 opacity-75 font-normal">({{ ($activeCount ?? 0) + ($archivedCount ?? 0) }})</span>
             </a>
         </div>
 
         @if($products->count() > 0)
             {{-- Desktop Table View (>= 640px) --}}
-            <div class="hidden sm:block">
-                <table style="width:100%; border-collapse: collapse; text-align: left;">
+            <div class="hidden sm:block overflow-hidden rounded-xl border border-neutral-200">
+                <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr style="background-color: #FAFAFA; border-bottom: 1px solid var(--color-border); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-secondary);">
-                            <th style="padding: 12px 16px; font-weight:600; width:40%;">Produk & Kategori</th>
-                            <th style="padding: 12px 16px; font-weight:600; width:22%;">Harga Jual</th>
-                            <th style="padding: 12px 16px; font-weight:600; width:22%;">Stok & Status</th>
-                            <th style="padding: 12px 16px; font-weight:600; text-align:right; width:16%;">Aksi</th>
+                        <tr class="bg-neutral-50/90 border-b border-neutral-200 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                            <th class="py-3 px-4 w-[34%]">Produk &amp; Kategori</th>
+                            <th class="py-3 px-4 w-[20%]">Harga Jual</th>
+                            <th class="py-3 px-4 w-[16%]">Stok</th>
+                            <th class="py-3 px-4 w-[14%]">Status</th>
+                            <th class="py-3 px-4 w-[16%] text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-neutral-100 bg-white text-sm">
                         @foreach($products as $product)
-                            <tr style="border-bottom: 1px solid #F3F4F6; background-color: #FFFFFF;" class="hover:bg-neutral-50/70 transition-colors">
-                                <td style="padding: 14px 16px; vertical-align: middle;">
-                                    <div style="font-weight: 600; color: var(--color-text-primary); font-size: 0.875rem; line-height: 1.35;">
+                            <tr class="hover:bg-neutral-50/70 transition-colors group">
+                                {{-- Kolom 1: Produk & Kategori --}}
+                                <td class="py-3.5 px-4 align-middle">
+                                    <a href="{{ route('products.show', $product) }}" 
+                                       class="font-semibold text-neutral-900 hover:text-black hover:underline capitalize text-[13.5px] leading-snug block">
                                         {{ $product->name }}
-                                    </div>
-                                    <div style="display:flex; align-items:center; gap:6px; margin-top:3px; font-size:0.75rem; color:var(--color-text-secondary); flex-wrap:wrap;">
+                                    </a>
+                                    <div class="flex items-center gap-1.5 mt-1 text-xs text-neutral-500 flex-wrap">
                                         <span>{{ $product->category ? $product->category->name : 'Tanpa Kategori' }}</span>
                                         @if($product->verification_status === 'PERLU_VERIFIKASI')
-                                            <span style="color:#D4D4D8;">&bull;</span>
-                                            <span style="display:inline-flex; align-items:center; gap:3px; padding:1px 6px; border-radius:4px; font-size:0.6875rem; font-weight:500; background:#F4F4F5; color:#52525B; border:1px solid #E4E4E7;" title="Harga & stok merupakan estimasi awal sistem">
+                                            <span class="text-neutral-300">&bull;</span>
+                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200" title="Harga & stok merupakan estimasi awal sistem">
                                                 Perlu Verifikasi
                                             </span>
                                         @endif
                                         @if(!$product->is_active)
-                                            <span style="color:#D4D4D8;">&bull;</span>
-                                            <span style="display:inline-flex; align-items:center; padding:1px 5px; border-radius:3px; font-size:0.625rem; font-weight:600; background:#111111; color:#FFFFFF;">
+                                            <span class="text-neutral-300">&bull;</span>
+                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-black text-white">
                                                 Diarsipkan
                                             </span>
                                         @endif
                                     </div>
                                 </td>
-                                <td style="padding: 14px 16px; vertical-align: middle; white-space: nowrap;">
-                                    <div style="color: var(--color-text-primary); font-weight: 600; font-size: 0.875rem;">
+
+                                {{-- Kolom 2: Harga Jual & Modal --}}
+                                <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+                                    <div class="font-bold text-neutral-900 text-sm tabular-nums">
                                         Rp {{ number_format($product->price, 0, ',', '.') }}
                                     </div>
-                                    <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 2px;">
+                                    <div class="text-xs text-neutral-500 mt-0.5">
                                         Modal: Rp {{ number_format($product->cost_price ?? 0, 0, ',', '.') }}
-                                        <span style="color:#D4D4D8; margin:0 2px;">&bull;</span>
-                                        Margin {{ $product->profit_margin }}%
+                                        <span class="text-neutral-300 mx-1">&bull;</span>
+                                        <span class="text-neutral-600 font-medium">Margin {{ $product->profit_margin }}%</span>
                                     </div>
                                 </td>
-                                <td style="padding: 14px 16px; vertical-align: middle; white-space: nowrap;">
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <span style="font-size: 0.875rem; font-weight: 600; color: var(--color-text-primary);">
-                                            {{ $product->stock }} <span style="font-size: 0.75rem; font-weight: 400; color: var(--color-text-secondary);">{{ $product->unit ?? 'Pcs' }}</span>
-                                        </span>
-                                        @if($product->status === 'LOW STOCK')
-                                            <span style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:12px; font-size:0.6875rem; font-weight:600; background:#18181B; color:#FFFFFF;">
-                                                Menipis
-                                            </span>
-                                        @elseif($product->status === 'AVAILABLE')
-                                            <span style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:12px; font-size:0.6875rem; font-weight:500; background:#F4F4F5; color:#71717A;">
-                                                Tersedia
-                                            </span>
-                                        @else
-                                            <span style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:12px; font-size:0.6875rem; font-weight:500; background:#FAFAFA; color:#A1A1AA; border:1px dashed #D4D4D8;">
-                                                Habis
-                                            </span>
-                                        @endif
+
+                                {{-- Kolom 3: Stok & Minimum --}}
+                                <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+                                    <div class="font-bold text-neutral-900 text-sm tabular-nums">
+                                        {{ $product->stock }} <span class="font-normal text-xs text-neutral-500">{{ $product->unit ?? 'Pcs' }}</span>
                                     </div>
-                                    <div style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 2px;">
+                                    <div class="text-xs text-neutral-400 mt-0.5">
                                         Min: {{ $product->minimum_stock }} {{ $product->unit ?? 'Pcs' }}
                                         @if($product->units->count() > 0)
-                                            <span style="color:#D4D4D8; margin:0 2px;">&bull;</span>
-                                            <span style="color:var(--color-text-secondary);" title="Konversi Grosir">{{ $product->stock_breakdown }}</span>
+                                            <span class="text-neutral-300 mx-1">&bull;</span>
+                                            <span class="text-neutral-500" title="Konversi Satuan Grosir">{{ $product->stock_breakdown }}</span>
                                         @endif
                                     </div>
                                 </td>
-                                <td style="padding: 14px 16px; vertical-align: middle; text-align: right; white-space: nowrap;">
-                                    <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;">
-                                        <a href="{{ route('products.show', $product) }}" class="btn btn--ghost btn--sm" style="height: 28px; padding: 0 8px; font-size: 0.75rem; color: var(--color-text-secondary);">Detail</a>
-                                        <a href="{{ route('products.edit', $product) }}" class="btn btn--ghost btn--sm" style="height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 500; color: var(--color-text-primary);">Edit</a>
-                                        <form id="delete-product-{{ $product->id }}" action="{{ route('products.destroy', $product) }}" method="POST" style="display: inline-block; margin: 0;">
+
+                                {{-- Kolom 4: Status Ketersediaan --}}
+                                <td class="py-3.5 px-4 align-middle whitespace-nowrap">
+                                    @if($product->status === 'LOW STOCK')
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-white shadow-xs">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                                            Menipis
+                                        </span>
+                                    @elseif($product->status === 'AVAILABLE')
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-neutral-400"></span>
+                                            Tersedia
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-50 text-neutral-400 border border-dashed border-neutral-300">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-neutral-300"></span>
+                                            Habis
+                                        </span>
+                                    @endif
+                                </td>
+
+                                {{-- Kolom 5: Aksi --}}
+                                <td class="py-3.5 px-4 align-middle text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <a href="{{ route('products.show', $product) }}" 
+                                           class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-lg border border-neutral-200 text-neutral-700 bg-white hover:bg-neutral-50 hover:border-neutral-300 transition-colors shadow-2xs">
+                                            Detail
+                                        </a>
+                                        <a href="{{ route('products.edit', $product) }}" 
+                                           class="inline-flex items-center px-3 py-1 text-xs font-medium rounded-lg bg-neutral-900 text-white hover:bg-black transition-colors shadow-2xs">
+                                            Edit
+                                        </a>
+                                        <form id="delete-product-{{ $product->id }}" action="{{ route('products.destroy', $product) }}" method="POST" class="inline-block m-0">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="button" onclick="openConfirmationModal('Hapus produk?', 'Apakah kamu yakin ingin menghapus produk {{ addslashes($product->name) }}? Jika memiliki transaksi historis, produk akan diarsipkan secara aman.', 'Ya, Hapus', 'delete-product-{{ $product->id }}', true)" class="btn btn--ghost btn--sm" style="height: 28px; padding: 0 8px; font-size: 0.75rem; color: var(--color-text-muted);" title="Hapus Produk">Hapus</button>
+                                            <button type="button" 
+                                                    onclick="openConfirmationModal('Hapus produk?', 'Apakah kamu yakin ingin menghapus produk {{ addslashes($product->name) }}? Jika memiliki transaksi historis, produk akan diarsipkan secara aman.', 'Ya, Hapus', 'delete-product-{{ $product->id }}', true)" 
+                                                    class="inline-flex items-center px-2 py-1 text-xs font-medium rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors" 
+                                                    title="Hapus Produk">
+                                                Hapus
+                                            </button>
                                         </form>
                                     </div>
                                 </td>
@@ -152,66 +188,70 @@
             </div>
 
             {{-- Mobile Card List (< 640px) --}}
-            <div class="block sm:hidden divide-y divide-[var(--color-border)]">
+            <div class="block sm:hidden divide-y divide-neutral-200">
                 @foreach($products as $product)
-                    <div class="py-3 flex flex-col gap-2">
+                    <div class="py-3.5 flex flex-col gap-2.5">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <div class="font-semibold text-sm text-[var(--color-text-primary)]">{{ $product->name }}</div>
-                                <div class="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)] mt-0.5 flex-wrap">
+                                <a href="{{ route('products.show', $product) }}" class="font-semibold text-sm text-neutral-900 capitalize block leading-snug">
+                                    {{ $product->name }}
+                                </a>
+                                <div class="flex items-center gap-1.5 text-xs text-neutral-500 mt-1 flex-wrap">
                                     <span>{{ $product->category ? $product->category->name : 'Tanpa Kategori' }}</span>
                                     @if($product->verification_status === 'PERLU_VERIFIKASI')
-                                        <span>&bull;</span>
-                                        <span style="font-size:0.625rem; font-weight:500; background:#F4F4F5; color:#52525B; padding:1px 5px; border-radius:3px; border:1px solid #E4E4E7;">Perlu Verifikasi</span>
+                                        <span class="text-neutral-300">&bull;</span>
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200">Perlu Verifikasi</span>
                                     @endif
                                     @if(!$product->is_active)
-                                        <span>&bull;</span>
-                                        <span class="badge" style="background-color:#111111; color:#FFFFFF; font-size:0.625rem; padding:1px 5px;">Diarsipkan</span>
+                                        <span class="text-neutral-300">&bull;</span>
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-black text-white">Diarsipkan</span>
                                     @endif
                                 </div>
                             </div>
-                            <div>
-                                @if($product->status === 'AVAILABLE')
-                                    <span style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:12px; font-size:0.6875rem; font-weight:500; background:#F4F4F5; color:#71717A;">
-                                        Tersedia
-                                    </span>
-                                @elseif($product->status === 'LOW STOCK')
-                                    <span style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:12px; font-size:0.6875rem; font-weight:600; background:#18181B; color:#FFFFFF;">
+                            <div class="shrink-0">
+                                @if($product->status === 'LOW STOCK')
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-neutral-900 text-white">
+                                        <span class="w-1 h-1 rounded-full bg-white"></span>
                                         Menipis
                                     </span>
+                                @elseif($product->status === 'AVAILABLE')
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-100 text-neutral-700">
+                                        <span class="w-1 h-1 rounded-full bg-neutral-400"></span>
+                                        Tersedia
+                                    </span>
                                 @else
-                                    <span style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:12px; font-size:0.6875rem; font-weight:500; background:#FAFAFA; color:#A1A1AA; border:1px dashed #D4D4D8;">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-50 text-neutral-400 border border-dashed border-neutral-300">
                                         Habis
                                     </span>
                                 @endif
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded bg-[var(--color-bg-secondary)]">
+                        <div class="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-neutral-50 border border-neutral-100">
                             <div>
-                                <span class="font-semibold text-sm text-[var(--color-text-primary)]">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
-                                <div class="text-[var(--color-text-secondary)] text-[11px]">Modal: Rp {{ number_format($product->cost_price ?? 0, 0, ',', '.') }} &bull; Margin {{ $product->profit_margin }}%</div>
+                                <span class="font-bold text-sm text-neutral-900 tabular-nums">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
+                                <div class="text-neutral-500 text-[11px] mt-0.5">Modal: Rp {{ number_format($product->cost_price ?? 0, 0, ',', '.') }} &bull; Margin {{ $product->profit_margin }}%</div>
                             </div>
                             <div class="text-right">
-                                <div class="font-semibold text-sm text-[var(--color-text-primary)]">{{ $product->stock }} <span class="font-normal text-xs text-[var(--color-text-secondary)]">{{ $product->unit ?? 'Pcs' }}</span></div>
-                                <div class="text-[10px] text-[var(--color-text-muted)]">Min: {{ $product->minimum_stock }}</div>
+                                <div class="font-bold text-sm text-neutral-900 tabular-nums">{{ $product->stock }} <span class="font-normal text-xs text-neutral-500">{{ $product->unit ?? 'Pcs' }}</span></div>
+                                <div class="text-[11px] text-neutral-400 mt-0.5">Min: {{ $product->minimum_stock }}</div>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-end gap-1 pt-0.5">
-                            <a href="{{ route('products.show', $product) }}" class="btn btn--ghost btn--sm" style="height: 28px; padding: 0 8px; font-size: 0.75rem; color: var(--color-text-secondary);">Detail</a>
-                            <a href="{{ route('products.edit', $product) }}" class="btn btn--ghost btn--sm" style="height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 500; color: var(--color-text-primary);">Edit</a>
-                            <form id="delete-product-mobile-{{ $product->id }}" action="{{ route('products.destroy', $product) }}" method="POST" style="display: inline-block; margin: 0;">
+                        <div class="flex items-center justify-end gap-1.5 pt-1">
+                            <a href="{{ route('products.show', $product) }}" class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-lg border border-neutral-200 text-neutral-700 bg-white hover:bg-neutral-50 transition-colors">Detail</a>
+                            <a href="{{ route('products.edit', $product) }}" class="inline-flex items-center px-3 py-1 text-xs font-medium rounded-lg bg-neutral-900 text-white hover:bg-black transition-colors">Edit</a>
+                            <form id="delete-product-mobile-{{ $product->id }}" action="{{ route('products.destroy', $product) }}" method="POST" class="inline-block m-0">
                                 @csrf
                                 @method('DELETE')
-                                <button type="button" onclick="openConfirmationModal('Hapus produk?', 'Apakah kamu yakin ingin menghapus produk {{ addslashes($product->name) }}? Jika memiliki transaksi historis, produk akan diarsipkan secara aman.', 'Ya, Hapus', 'delete-product-mobile-{{ $product->id }}', true)" class="btn btn--ghost btn--sm" style="height: 28px; padding: 0 8px; font-size: 0.75rem; color: var(--color-text-muted);">Hapus</button>
+                                <button type="button" onclick="openConfirmationModal('Hapus produk?', 'Apakah kamu yakin ingin menghapus produk {{ addslashes($product->name) }}? Jika memiliki transaksi historis, produk akan diarsipkan secara aman.', 'Ya, Hapus', 'delete-product-mobile-{{ $product->id }}', true)" class="inline-flex items-center px-2 py-1 text-xs font-medium rounded-lg text-neutral-400 hover:text-red-600 transition-colors">Hapus</button>
                             </form>
                         </div>
                     </div>
                 @endforeach
             </div>
 
-            <div style="margin-top: 16px;">
+            <div class="mt-4">
                 {{ $products->links() }}
             </div>
         @else
@@ -227,6 +267,5 @@
             </div>
         @endif
     </div>
-
 
 </x-app-layout>
