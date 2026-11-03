@@ -65,10 +65,10 @@ class KasbonService
         if ($request->filled('search')) {
             $search = trim((string) $request->input('search'));
             $query->where(function ($q) use ($search) {
-                $q->where('invoice_number', 'LIKE', "%{$search}%")
+                $q->whereLike('invoice_number', "%{$search}%")
                     ->orWhereHas('customer', function ($cq) use ($search) {
-                        $cq->where('name', 'LIKE', "%{$search}%")
-                            ->orWhere('phone', 'LIKE', "%{$search}%");
+                        $cq->whereLike('name', "%{$search}%")
+                            ->orWhereLike('phone', "%{$search}%");
                     });
             });
         }

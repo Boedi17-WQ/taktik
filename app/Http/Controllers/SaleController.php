@@ -37,7 +37,7 @@ class SaleController extends Controller
             $query->where('payment_status', $request->status);
         }
 
-        $sales = $query->paginate(10);
+        $sales = $query->paginate(10)->withQueryString();
 
         return view('pages.sales.index', compact('sales'));
     }
