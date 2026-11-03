@@ -335,4 +335,53 @@ class ProductTest extends TestCase
             'name' => 'Nama produk hanya boleh berisi huruf, angka, spasi, dan tanda baca yang diperbolehkan.',
         ]);
     }
+
+    public function test_users_can_view_create_product_page(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('products.create'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Tambah Produk Baru');
+    }
+
+    public function test_users_can_view_edit_product_page(): void
+    {
+        $product = Product::factory()->create([
+            'category_id' => $this->category->id,
+            'name' => 'Pasta Gigi Pepsodent',
+            'price' => 13000,
+            'stock' => 15,
+            'unit' => 'Pcs',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('products.edit', $product));
+
+        $response->assertStatus(200);
+        $response->assertSee('Pasta Gigi Pepsodent');
+        $response->assertSee('Edit Produk');
+    }
+
+    public function test_users_can_view_edit_product_page_with_multiple_units(): void
+    {
+        $product = Product::factory()->create([
+            'category_id' => $this->category->id,
+            'name' => 'Indomie Goreng',
+            'price' => 3500,
+            'stock' => 100,
+            'unit' => 'Pcs',
+        ]);
+
+        $product->units()->create([
+            'unit_name' => 'Dus',
+            'conversion_factor' => 40,
+            'cost_price' => 120000,
+            'price' => 135000,
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('products.edit', $product));
+
+        $response->assertStatus(200);
+        $response->assertSee('Indomie Goreng');
+        $response->assertSee('Dus');
+    }
 }

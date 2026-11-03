@@ -201,7 +201,7 @@
                 baseUnit: '{{ old('unit', 'Pcs') }}',
                 basePrice: {{ (float) old('price', 0) }},
                 baseCost: {{ (float) old('cost_price', 0) }},
-                units: @json(old('units', [])),
+                units: @js(old('units', [])),
 
                 addUnit() {
                     const factor = 12;

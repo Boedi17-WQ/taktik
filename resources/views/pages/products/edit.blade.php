@@ -195,6 +195,18 @@
         </form>
     </div>
 
+    @php
+        $initialUnits = old('units', $product->units->map(function ($u) {
+            return [
+                'id' => $u->id,
+                'unit_name' => $u->unit_name,
+                'conversion_factor' => (int) $u->conversion_factor,
+                'cost_price' => (float) ($u->cost_price ?? 0),
+                'price' => (float) $u->price,
+            ];
+        })->values()->toArray());
+    @endphp
+
     <script>
         function productEditForm() {
             return {
@@ -203,13 +215,7 @@
                 baseUnit: '{{ old('unit', $product->unit ?? 'Pcs') }}',
                 basePrice: {{ (float) old('price', $product->price) }},
                 baseCost: {{ (float) old('cost_price', $product->cost_price ?? 0) }},
-                units: @json(old('units', $product->units->map(fn($u) => [
-                    'id' => $u->id,
-                    'unit_name' => $u->unit_name,
-                    'conversion_factor' => (int) $u->conversion_factor,
-                    'cost_price' => (float) ($u->cost_price ?? 0),
-                    'price' => (float) $u->price,
-                ]))),
+                units: @js($initialUnits),
 
                 addUnit() {
                     const factor = 12;
