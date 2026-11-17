@@ -135,7 +135,9 @@
   /* ----- Sidebar ----- */
   .sidebar {
     width: var(--sidebar-width);
-    min-height: 100vh;
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
     background-color: var(--color-sidebar-bg);
     box-shadow: var(--shadow-sidebar);
     display: flex;
@@ -150,10 +152,12 @@
   }
 
   .sidebar__logo {
-    height: var(--header-height);
+    height: 56px;
+    min-height: 56px;
     display: flex;
     align-items: center;
-    padding: 0 20px;
+    justify-content: center;
+    padding: 0 16px;
     border-bottom: 1px solid var(--color-sidebar-border);
     flex-shrink: 0;
   }
@@ -171,40 +175,41 @@
 
   .sidebar__nav {
     flex: 1;
-    overflow-y: auto;
-    padding: 12px 8px;
+    overflow: hidden;
+    overflow-y: hidden;
+    padding: 8px 10px;
   }
 
   .sidebar__section-label {
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--color-sidebar-text);
-    padding: 12px 12px 4px;
+    padding: 8px 10px 2px;
     opacity: 0.6;
   }
 
   .sidebar__divider {
     height: 1px;
     background-color: var(--color-sidebar-border);
-    margin: 8px 12px;
-    opacity: 0.5;
+    margin: 4px 10px;
+    opacity: 0.4;
   }
 
   .sidebar__nav-item {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 12px;
+    padding: 6px 10px;
     border-radius: var(--radius-lg);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--color-sidebar-text);
     transition: background-color 0.15s ease, color 0.15s ease;
     cursor: pointer;
     text-decoration: none;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   .sidebar__nav-item:hover {
@@ -222,8 +227,8 @@
   }
 
   .nav-icon {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
     color: var(--color-sidebar-text);
     transition: color 0.15s ease;
@@ -234,7 +239,7 @@
   }
 
   .sidebar__user {
-    padding: 12px;
+    padding: 8px 12px;
     border-top: 1px solid var(--color-sidebar-border);
     flex-shrink: 0;
   }
@@ -242,8 +247,8 @@
   .sidebar__user-info {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px;
+    gap: 8px;
+    padding: 4px 6px;
     border-radius: var(--radius-lg);
     transition: background-color 0.15s ease;
   }

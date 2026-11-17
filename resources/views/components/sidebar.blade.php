@@ -78,20 +78,20 @@ Color: Monochrome Override (#000000 background)
 <aside id="app-sidebar" class="sidebar" aria-label="Main navigation">
 
     {{-- Logo --}}
-    <div class="sidebar__logo" style="display:flex; justify-content:center; align-items:center; padding: 24px 0;">
+    <div class="sidebar__logo">
         <style>
             .sidebar-logo {
                 width: 100%;
                 height: auto;
                 object-fit: contain;
-                max-width: 100px;
-                max-height: 32px;
+                max-width: 90px;
+                max-height: 30px;
             }
 
             @media (min-width: 768px) {
                 .sidebar-logo {
-                    max-width: 100px;
-                    max-height: 42px;
+                    max-width: 96px;
+                    max-height: 32px;
                 }
             }
         </style>
@@ -126,32 +126,35 @@ Color: Monochrome Override (#000000 background)
     {{-- User Info & Logout --}}
     <div class="sidebar__user">
         @auth
-            <div class="sidebar__user-info">
-                <div class="sidebar__avatar" aria-hidden="true">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            <div class="sidebar__user-info" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
+                    <div class="sidebar__avatar" style="width: 26px; height: 26px; font-size: 0.75rem;" aria-hidden="true">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="sidebar__user-name" style="font-size: 0.8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ auth()->user()->name }}</p>
+                        <p class="sidebar__user-role" style="font-size: 0.6875rem;">{{ ucfirst(auth()->user()->role ?? 'admin') }}</p>
+                    </div>
                 </div>
-                <div class="min-w-0">
-                    <p class="sidebar__user-name">{{ auth()->user()->name }}</p>
-                    <p class="sidebar__user-role">{{ ucfirst(auth()->user()->role ?? 'admin') }}</p>
-                </div>
+                <form method="POST" action="{{ route('logout') }}" id="form-logout" style="margin: 0;">
+                    @csrf
+                    <button type="button" 
+                            class="sidebar__logout" 
+                            style="padding: 4px; border-radius: 6px; background: transparent; border: none; font-size: 0.75rem; color: var(--color-sidebar-text); cursor: pointer; display: flex; align-items: center;"
+                            onclick="openConfirmationModal('Keluar dari akun?', 'Apakah kamu yakin ingin keluar dari akun TAKTIK? Kamu perlu login kembali untuk mengakses aplikasi.', 'Ya, Logout', 'form-logout', true)" 
+                            title="Keluar">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                        </svg>
+                    </button>
+                </form>
             </div>
-            <form method="POST" action="{{ route('logout') }}" id="form-logout" class="mt-1">
-                @csrf
-                <button type="button" class="sidebar__logout" onclick="openConfirmationModal('Keluar dari akun?', 'Apakah kamu yakin ingin keluar dari akun TAKTIK? Kamu perlu login kembali untuk mengakses aplikasi.', 'Ya, Logout', 'form-logout', true)">
-                    <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                    </svg>
-                    Keluar
-                </button>
-            </form>
         @else
             {{-- Guest state: show login link --}}
             <div class="sidebar__user-info">
-                <div class="sidebar__avatar" aria-hidden="true">?</div>
+                <div class="sidebar__avatar" style="width: 26px; height: 26px; font-size: 0.75rem;" aria-hidden="true">?</div>
                 <div class="min-w-0">
-                    <p class="sidebar__user-name">Tamu</p>
+                    <p class="sidebar__user-name" style="font-size: 0.8125rem;">Tamu</p>
                 </div>
             </div>
         @endauth
