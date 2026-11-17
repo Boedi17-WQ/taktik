@@ -23,17 +23,12 @@ Color: Monochrome Override (#000000 background)
             ['route' => 'recommendations.index', 'label' => 'Rekomendasi AI', 'icon' => 'lightbulb'],
             ['route' => 'reports.index', 'label' => 'Laporan', 'icon' => 'document'],
         ],
-        'sistem' => [
-            ['route' => 'settings.index', 'label' => 'Pengaturan', 'icon' => 'cog'],
-            ['route' => 'help.index', 'label' => 'Pusat Bantuan', 'icon' => 'question-mark-circle'],
-        ],
     ];
 
     $sectionLabels = [
         'main' => null,
         'operasional' => 'Operasional',
         'analitik' => 'Analitik & AI',
-        'sistem' => 'Sistem',
     ];
 
     if (!function_exists('navIcon')) {

@@ -257,7 +257,7 @@ class SaleTest extends TestCase
         // Create a sale first
         $this->actingAs($this->admin)->post(route('sales.store'), [
             'customer_id' => $this->customer->id,
-            'sale_date' => '2026-10-08',
+            'sale_date' => now()->format('Y-m-d'),
             'payment_status' => 'Lunas',
             'items' => [
                 [
@@ -281,7 +281,7 @@ class SaleTest extends TestCase
         // Create a sale first
         $this->actingAs($this->admin)->post(route('sales.store'), [
             'customer_id' => $this->customer->id,
-            'sale_date' => '2026-10-08',
+            'sale_date' => now()->format('Y-m-d'),
             'payment_status' => 'Lunas',
             'items' => [
                 [
