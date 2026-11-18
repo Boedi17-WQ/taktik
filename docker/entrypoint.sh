@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 
-# Render binds the web service to $PORT (defaults to 10000 if not set)
-PORT=${PORT:-10000}
-sed -i "s/listen 10000;/listen ${PORT};/g" /etc/nginx/nginx.conf
+# Koyeb uses port 8000 by default, Render uses 10000 via $PORT
+PORT=${PORT:-8000}
+sed -i -E "s/listen [0-9]+;/listen ${PORT};/g" /etc/nginx/nginx.conf
 
 # Ensure required storage folders exist
 mkdir -p /var/www/html/storage/framework/cache/data \
