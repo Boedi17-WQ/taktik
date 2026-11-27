@@ -27,6 +27,8 @@ class AuthTest extends TestCase
         $response->assertSee('clip-path: polygon(0 0, 52% 0, 32% 100%, 0 100%)', false);
         $response->assertSee('Login');
         $response->assertSee('Masuk ke TAKTIK');
+        $response->assertSee('placeholder="admin@umkm.ai"', false);
+        $response->assertSee('placeholder="password"', false);
     }
 
     public function test_users_can_authenticate_using_the_login_screen()
